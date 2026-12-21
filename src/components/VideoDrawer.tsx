@@ -25,9 +25,9 @@ export const VideoDrawer: React.FC = () => {
     : null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 w-[360px] sm:w-[460px] bg-[#0b0f18]/96 border border-white/20 shadow-2xl overflow-hidden backdrop-blur-md">
-      <div className="h-0.5 w-full vice-gradient-bar" />
-      <div className="px-3.5 py-2.5 bg-[#121827] border-b border-white/10 flex items-center justify-between gap-2">
+    <div className="fixed top-16 right-4 z-40 w-[340px] sm:w-[440px] bg-[#0b0f18]/96 border border-white/20 shadow-2xl overflow-hidden backdrop-blur-xl">
+      <div className="h-[2px] w-full vice-gradient-bar" />
+      <div className="px-3 py-2 bg-[#121827] border-b border-white/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Video className="w-4 h-4 text-[#ff2e93] shrink-0" />
           <span className="text-xs font-bold text-white truncate">
@@ -53,13 +53,11 @@ export const VideoDrawer: React.FC = () => {
           />
         </div>
       ) : (
-        <div className="p-5 text-xs text-slate-300 space-y-2">
-          <p>该路线暂未关联实录视频片段。</p>
-        </div>
+        <div className="p-5 text-xs text-slate-300">该路线暂未关联实录视频片段。</div>
       )}
 
       {src && (
-        <div className="px-3.5 py-2 bg-[#0d121d] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="px-3 py-2 bg-[#0d121d] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
           <span className="truncate">原作者：{src.author}</span>
           <a
             href={src.url}
