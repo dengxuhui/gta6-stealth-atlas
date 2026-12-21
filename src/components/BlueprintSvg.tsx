@@ -4,11 +4,11 @@ import {
   ROUTE_STYLE_META,
   type EnemyUnit,
   type FloorData,
-  type PoiMarker,
   type TacticalLocation,
   type TacticalRoute,
 } from '../types/tactical';
 import type { MapLayerFlags } from '../store/useAtlasStore';
+import { GtaPoiBlipSvg } from './GtaBlipIcon';
 
 interface BlueprintSvgProps {
   location: TacticalLocation;
@@ -40,26 +40,23 @@ function describeFovSector(
   return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
 }
 
-const ZONE_FILL: Record<string, string> = {
-  indoor: 'rgba(30, 41, 59, 0.72)',
-  outdoor: 'rgba(15, 23, 42, 0.55)',
-  restricted: 'rgba(127, 29, 29, 0.22)',
-  water: 'rgba(14, 116, 144, 0.28)',
-  road: 'rgba(51, 65, 85, 0.32)',
-  grass: 'rgba(20, 83, 45, 0.32)',
+/** Authentic GTA 6 in-game radar palette sampled from gameplay minimaps */
+const GTA_ZONE_FILL: Record<string, string> = {
+  indoor: '#b5a884', // Warm khaki/sand walkable interior
+  restricted: '#a59373', // Slightly darker tan for safe/boss/lab rooms
+  outdoor: '#485060', // Concrete yard / rooftop
+  road: '#2e3442', // Asphalt street / parking lot
+  water: '#2b95a3', // Leonida coastal turquoise water
+  grass: '#51724c', // Coastal grass / beach scrub
 };
 
-const POI_STYLE: Record<PoiMarker['type'], { bg: string; border: string; glyph: string }> = {
-  entry: { bg: '#0284c7', border: '#7dd3fc', glyph: '入' },
-  entry_lockpick: { bg: '#d97706', border: '#fcd34d', glyph: '撬' },
-  safe: { bg: '#059669', border: '#6ee7b7', glyph: '箱' },
-  camera: { bg: '#e11d48', border: '#fda4af', glyph: '摄' },
-  security_panel: { bg: '#db2777', border: '#f9a8d4', glyph: '控' },
-  loot_weapon: { bg: '#ca8a04', border: '#fde047', glyph: '武' },
-  loot_valuable: { bg: '#7c3aed', border: '#c4b5fd', glyph: '宝' },
-  body_hide: { bg: '#475569', border: '#cbd5e1', glyph: '藏' },
-  stairs: { bg: '#0d9488', border: '#5eead4', glyph: '梯' },
-  vehicle_extract: { bg: '#16a34a', border: '#86efac', glyph: '车' },
+const GTA_ZONE_TEXT: Record<string, string> = {
+  indoor: '#1e2430',
+  restricted: '#1e2430',
+  outdoor: '#e2e8f0',
+  road: '#cbd5e1',
+  water: '#ecfeff',
+  grass: '#ecfdf5',
 };
 
 export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
@@ -77,7 +74,6 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
   const floorPois = location.pois.filter((p) => p.floor === floor.id);
   const floorEnemies = location.enemies.filter((e) => e.floor === floor.id);
 
-  // Compute enemy state based on currentStepIndex
   const eliminatedBefore = new Set<string>();
   const targetedNow = new Set<string>();
   const hiddenBodyLinks: { from: [number, number]; to: [number, number] }[] = [];
@@ -103,7 +99,7 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
     });
   }
 
-  const routeColor = route ? ROUTE_STYLE_META[route.style].color : '#22d3ee';
+  const routeColor = route ? ROUTE_STYLE_META[route.style].color : '#2de2e6';
 
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!onCanvasClick) return;
@@ -117,13 +113,23 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
   return (
     <svg
       viewBox={`0 0 ${floor.width} ${floor.height}`}
-      className={`w-full h-full select-none ${interactiveCursor ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}
+      className={`w-full h-full select-none rounded-sm border border-white/15 shadow-2xl shadow-black/70 ${
+        interactiveCursor ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'
+      }`}
       onClick={handleSvgClick}
     >
       <defs>
-        {/* Subtle blueprint grid pattern */}
-        <pattern id="bp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(56,189,248,0.07)" strokeWidth="1" />
+        <pattern id="gta-radar-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+          <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.035)" strokeWidth="1" />
+        </pattern>
+        <pattern
+          id="restricted-hatch"
+          width="10"
+          height="10"
+          patternTransform="rotate(45 0 0)"
+          patternUnits="userSpaceOnUse"
+        >
+          <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(185, 28, 28, 0.14)" strokeWidth="3" />
         </pattern>
         <marker
           id="arrow-active"
@@ -145,23 +151,15 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
           markerHeight="5"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="rgba(148,163,184,0.55)" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="rgba(255,255,255,0.45)" />
         </marker>
-        <radialGradient id="fov-grad" cx="0%" cy="50%" r="100%">
-          <stop offset="0%" stopColor="rgba(56, 189, 248, 0.34)" />
-          <stop offset="100%" stopColor="rgba(56, 189, 248, 0.04)" />
-        </radialGradient>
-        <radialGradient id="fov-alert-grad" cx="0%" cy="50%" r="100%">
-          <stop offset="0%" stopColor="rgba(244, 63, 94, 0.42)" />
-          <stop offset="100%" stopColor="rgba(244, 63, 94, 0.05)" />
-        </radialGradient>
       </defs>
 
-      {/* Canvas base */}
-      <rect width={floor.width} height={floor.height} fill="#080d18" />
-      <rect width={floor.width} height={floor.height} fill="url(#bp-grid)" />
+      {/* GTA 6 Interior Radar Dark Slate Void */}
+      <rect width={floor.width} height={floor.height} fill="#1a2130" />
+      <rect width={floor.width} height={floor.height} fill="url(#gta-radar-grid)" />
 
-      {/* Layer 1: Zones */}
+      {/* Layer 1: Map Zones */}
       <g>
         {floor.zones.map((z) => (
           <g key={z.id}>
@@ -170,19 +168,23 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
               y={z.y}
               width={z.w}
               height={z.h}
-              rx={4}
-              fill={ZONE_FILL[z.kind] ?? 'rgba(30,41,59,0.5)'}
-              stroke="rgba(148,163,184,0.16)"
-              strokeWidth={1}
+              rx={2}
+              fill={GTA_ZONE_FILL[z.kind] ?? '#485060'}
+              stroke="rgba(17, 22, 31, 0.45)"
+              strokeWidth={1.2}
             />
+            {z.kind === 'restricted' && (
+              <rect x={z.x} y={z.y} width={z.w} height={z.h} fill="url(#restricted-hatch)" />
+            )}
             {layers.labels && (
               <text
-                x={z.x + 12}
-                y={z.y + 22}
-                fill="rgba(148, 163, 184, 0.72)"
-                fontSize={12}
-                fontWeight={600}
-                letterSpacing="0.04em"
+                x={z.x + 10}
+                y={z.y + 19}
+                fill={GTA_ZONE_TEXT[z.kind] ?? '#e2e8f0'}
+                fillOpacity={0.85}
+                fontSize={11.5}
+                fontWeight={700}
+                letterSpacing="0.02em"
               >
                 {z.label}
               </text>
@@ -191,11 +193,12 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
         ))}
       </g>
 
-      {/* Layer 2: Obstacles & Tactical Furniture */}
+      {/* Layer 2: Obstacles, Cover, Vehicles & Props */}
       <g>
         {floor.obstacles.map((o) => {
           const isVehicle = o.kind === 'vehicle';
           const isLane = o.kind === 'lane';
+          const isContainer = o.kind === 'container';
           return (
             <g key={o.id}>
               <rect
@@ -203,31 +206,28 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
                 y={o.y}
                 width={o.w}
                 height={o.h}
-                rx={isVehicle ? 8 : 3}
+                rx={isVehicle ? 7 : 2}
                 fill={
                   isVehicle
-                    ? 'rgba(234, 88, 12, 0.25)'
+                    ? '#ea580c'
                     : isLane
-                      ? 'rgba(56, 189, 248, 0.09)'
-                      : 'rgba(51, 65, 85, 0.65)'
+                      ? 'rgba(20, 25, 34, 0.14)'
+                      : isContainer
+                        ? '#334155'
+                        : '#6b6352'
                 }
-                stroke={
-                  isVehicle
-                    ? 'rgba(251, 146, 60, 0.8)'
-                    : isLane
-                      ? 'rgba(56, 189, 248, 0.25)'
-                      : 'rgba(100, 116, 139, 0.65)'
-                }
-                strokeWidth={1.5}
+                fillOpacity={isVehicle ? 0.82 : 0.85}
+                stroke={isVehicle ? '#fed7aa' : '#141922'}
+                strokeWidth={1.6}
               />
               {o.label && layers.labels && (
                 <text
                   x={o.x + o.w / 2}
-                  y={o.y + o.h / 2 + 4}
+                  y={o.y + o.h / 2 + 3.5}
                   textAnchor="middle"
-                  fill="rgba(226, 232, 240, 0.72)"
-                  fontSize={10.5}
-                  fontWeight={500}
+                  fill={isLane ? '#1e2430' : '#f8fafc'}
+                  fontSize={9.8}
+                  fontWeight={700}
                 >
                   {o.label}
                 </text>
@@ -237,7 +237,7 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
         })}
       </g>
 
-      {/* Layer 3: Architectural Walls & Doors */}
+      {/* Layer 3: Crisp GTA Interior Structural Walls & Doorways */}
       <g>
         {floor.walls.map(([x1, y1, x2, y2], idx) => (
           <line
@@ -246,28 +246,37 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke="#38bdf8"
-            strokeOpacity={0.7}
-            strokeWidth={3.5}
+            stroke="#11161f"
+            strokeWidth={4.5}
             strokeLinecap="square"
           />
         ))}
         {floor.doors.map((d, idx) => (
-          <line
-            key={`d-${idx}`}
-            x1={d.x1}
-            y1={d.y1}
-            x2={d.x2}
-            y2={d.y2}
-            stroke={d.locked ? '#f59e0b' : '#22d3ee'}
-            strokeWidth={5}
-            strokeDasharray={d.locked ? '5 3' : undefined}
-            strokeLinecap="round"
-          />
+          <g key={`d-${idx}`}>
+            <line
+              x1={d.x1}
+              y1={d.y1}
+              x2={d.x2}
+              y2={d.y2}
+              stroke="#11161f"
+              strokeWidth={6.5}
+              strokeLinecap="round"
+            />
+            <line
+              x1={d.x1}
+              y1={d.y1}
+              x2={d.x2}
+              y2={d.y2}
+              stroke={d.locked ? '#ffcb47' : '#ffffff'}
+              strokeWidth={3.2}
+              strokeDasharray={d.locked ? '5 3' : undefined}
+              strokeLinecap="round"
+            />
+          </g>
         ))}
       </g>
 
-      {/* Layer 4: Enemy FOV Cones & Patrol Paths */}
+      {/* Layer 4: Enemy GTA Vision Cones & Patrol Lines */}
       <g>
         {floorEnemies.map((enemy) => {
           const isEliminated = eliminatedBefore.has(enemy.id);
@@ -280,9 +289,10 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
                 <polyline
                   points={enemy.patrolPath.map((p) => p.join(',')).join(' ')}
                   fill="none"
-                  stroke="rgba(251, 191, 36, 0.45)"
+                  stroke="#ffcb47"
+                  strokeOpacity={0.75}
                   strokeWidth={2}
-                  strokeDasharray="4 4"
+                  strokeDasharray="5 4"
                 />
               )}
               {layers.fov && (
@@ -294,9 +304,9 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
                     enemy.facingDeg,
                     enemy.fovDeg
                   )}
-                  fill={isTargeted ? 'rgba(244, 63, 94, 0.25)' : 'rgba(56, 189, 248, 0.16)'}
-                  stroke={isTargeted ? 'rgba(244, 63, 94, 0.7)' : 'rgba(56, 189, 248, 0.38)'}
-                  strokeWidth={1.2}
+                  fill={isTargeted ? 'rgba(239, 68, 68, 0.34)' : 'rgba(220, 38, 38, 0.18)'}
+                  stroke={isTargeted ? 'rgba(255, 62, 138, 0.85)' : 'rgba(239, 68, 68, 0.5)'}
+                  strokeWidth={1.3}
                 />
               )}
             </g>
@@ -304,7 +314,7 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
         })}
       </g>
 
-      {/* Layer 5: Route Paths */}
+      {/* Layer 5: Route Paths (GTA GPS Waypoint Style) */}
       {route && (
         <g>
           {route.steps.map((s, idx) => {
@@ -329,85 +339,94 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
                   onSelectStep?.(idx);
                 }}
               >
-                {/* Glow under active path */}
-                {(isActive || isOverview) && (
-                  <polyline
-                    points={pointsStr}
-                    fill="none"
-                    stroke={routeColor}
-                    strokeOpacity={isActive ? 0.3 : 0.14}
-                    strokeWidth={isActive ? 10 : 6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                )}
-                {/* Main path line */}
+                {/* Dark outline under GPS line for high contrast over khaki interior */}
                 <polyline
                   points={pointsStr}
                   fill="none"
-                  stroke={isActive || isOverview ? routeColor : isPast ? '#64748b' : '#475569'}
-                  strokeOpacity={isActive ? 1 : isOverview ? 0.85 : isPast ? 0.45 : 0.3}
-                  strokeWidth={isActive ? 3.5 : 2.2}
-                  strokeDasharray={isActive ? '10 6' : isPast ? '4 4' : undefined}
+                  stroke="#0b0f18"
+                  strokeOpacity={isActive ? 0.85 : isOverview ? 0.65 : 0.35}
+                  strokeWidth={isActive ? 8.5 : 5.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Main GTA GPS route stroke */}
+                <polyline
+                  points={pointsStr}
+                  fill="none"
+                  stroke={isActive || isOverview ? routeColor : isPast ? '#94a3b8' : '#64748b'}
+                  strokeOpacity={isActive ? 1 : isOverview ? 0.92 : isPast ? 0.55 : 0.45}
+                  strokeWidth={isActive ? 4.2 : 2.8}
+                  strokeDasharray={isActive ? '11 6' : isPast ? '4 4' : undefined}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   className={isActive ? 'animate-route-flow' : undefined}
                   markerEnd={isActive || isOverview ? 'url(#arrow-active)' : 'url(#arrow-dim)'}
                 />
-                {/* Step Number Badge at end or midpoint */}
+
+                {/* Step Number Node */}
                 <g transform={`translate(${endPt[0]}, ${endPt[1]})`}>
                   {isActive && (
                     <circle
-                      r={17}
+                      r={19}
                       fill="none"
                       stroke={routeColor}
-                      strokeWidth={2}
+                      strokeWidth={2.5}
                       className="animate-tactical-pulse"
                     />
                   )}
                   <circle
-                    r={12}
-                    fill={isActive ? routeColor : isPast ? '#334155' : '#0f172a'}
-                    stroke={isActive ? '#ffffff' : isPast ? '#64748b' : routeColor}
-                    strokeWidth={2}
+                    r={12.5}
+                    fill={isActive ? routeColor : isPast ? '#334155' : '#11161f'}
+                    stroke={isActive ? '#ffffff' : isPast ? '#94a3b8' : routeColor}
+                    strokeWidth={2.2}
                   />
                   <text
                     textAnchor="middle"
-                    y={4}
-                    fill={isActive ? '#090d16' : '#f8fafc'}
-                    fontSize={11}
-                    fontWeight={800}
+                    y={4.2}
+                    fill={isActive ? '#0b0f18' : '#ffffff'}
+                    fontSize={11.5}
+                    fontWeight={900}
                   >
                     {s.step}
                   </text>
                 </g>
-                {/* Start marker for step 1 */}
+
+                {/* Classic GTA Player Arrow Blip at Step 1 Start */}
                 {idx === 0 && (
                   <g transform={`translate(${startPt[0]}, ${startPt[1]})`}>
-                    <circle r={7} fill="#38bdf8" stroke="#0f172a" strokeWidth={2} />
-                    <text y={-12} textAnchor="middle" fill="#7dd3fc" fontSize={10} fontWeight={700}>
-                      起点
+                    <circle r={11} fill="#11161f" stroke="#ffffff" strokeWidth={2.2} />
+                    <polygon points="0,-6 5,5 0,2 -5,5" fill="#ffffff" />
+                    <text
+                      y={-15}
+                      textAnchor="middle"
+                      fill="#ffffff"
+                      fontSize={10.5}
+                      fontWeight={800}
+                      style={{ textShadow: '0 1px 4px #000' }}
+                    >
+                      潜入起点
                     </text>
                   </g>
                 )}
-                {/* Active Action Floating Pill */}
+
+                {/* Active Action Floating HUD Tag */}
                 {isActive && (
-                  <g transform={`translate(${endPt[0]}, ${endPt[1] - 24})`}>
+                  <g transform={`translate(${endPt[0]}, ${endPt[1] - 25})`}>
                     <rect
-                      x={-48}
+                      x={-52}
                       y={-12}
-                      width={96}
-                      height={20}
-                      rx={10}
-                      fill="rgba(9, 13, 22, 0.92)"
+                      width={104}
+                      height={21}
+                      rx={3}
+                      fill="rgba(11, 15, 24, 0.94)"
                       stroke={actionInfo.color}
-                      strokeWidth={1.2}
+                      strokeWidth={1.5}
                     />
                     <text
                       textAnchor="middle"
-                      y={2}
-                      fill="#f8fafc"
-                      fontSize={10}
+                      y={2.5}
+                      fill="#ffffff"
+                      fontSize={10.5}
                       fontWeight={700}
                     >
                       {actionInfo.icon} {actionInfo.label}
@@ -418,7 +437,6 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
             );
           })}
 
-          {/* Body-hide dashed link */}
           {hiddenBodyLinks.map((lnk, idx) => (
             <line
               key={`hide-${idx}`}
@@ -426,8 +444,8 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
               y1={lnk.from[1]}
               x2={lnk.to[0]}
               y2={lnk.to[1]}
-              stroke="#94a3b8"
-              strokeWidth={2}
+              stroke="#e2e8f0"
+              strokeWidth={2.2}
               strokeDasharray="3 3"
               markerEnd="url(#arrow-dim)"
             />
@@ -435,51 +453,30 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
         </g>
       )}
 
-      {/* Layer 6: POI Markers */}
+      {/* Layer 6: Authentic GTA Radar POI Blips */}
       {layers.pois && (
         <g>
-          {floorPois.map((poi) => {
-            const st = POI_STYLE[poi.type];
-            return (
-              <g key={poi.id} transform={`translate(${poi.x}, ${poi.y})`}>
-                <rect
-                  x={-11}
-                  y={-11}
-                  width={22}
-                  height={22}
-                  rx={5}
-                  fill={st.bg}
-                  stroke={st.border}
-                  strokeWidth={1.6}
-                />
+          {floorPois.map((poi) => (
+            <g key={poi.id} transform={`translate(${poi.x}, ${poi.y})`}>
+              <GtaPoiBlipSvg type={poi.type} />
+              {layers.labels && (
                 <text
+                  y={25}
                   textAnchor="middle"
-                  y={4}
                   fill="#ffffff"
-                  fontSize={11}
-                  fontWeight={800}
+                  fontSize={10}
+                  fontWeight={700}
+                  style={{ textShadow: '0 1px 3px #000, 0 0 6px #000' }}
                 >
-                  {st.glyph}
+                  {poi.label}
                 </text>
-                {layers.labels && (
-                  <text
-                    y={23}
-                    textAnchor="middle"
-                    fill="#e2e8f0"
-                    fontSize={10}
-                    fontWeight={600}
-                    style={{ textShadow: '0 1px 4px #000' }}
-                  >
-                    {poi.label}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+              )}
+            </g>
+          ))}
         </g>
       )}
 
-      {/* Layer 7: Enemy Units */}
+      {/* Layer 7: GTA Radar Enemy Blips */}
       <g>
         {floorEnemies.map((enemy) => {
           const isEliminated = eliminatedBefore.has(enemy.id);
@@ -501,46 +498,44 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
                 <circle
                   r={18}
                   fill="none"
-                  stroke="#f43f5e"
-                  strokeWidth={2.2}
+                  stroke="#ff2e93"
+                  strokeWidth={2.5}
                   className="animate-tactical-pulse"
                 />
               )}
               {isSelected && (
-                <circle r={16} fill="none" stroke="#facc15" strokeWidth={2} strokeDasharray="3 2" />
+                <circle r={16} fill="none" stroke="#ffcb47" strokeWidth={2} strokeDasharray="3 2" />
               )}
 
               {isEliminated ? (
-                <g opacity={0.45}>
-                  <circle r={9} fill="#1e293b" stroke="#64748b" strokeWidth={1.5} />
-                  <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#94a3b8" strokeWidth={2} />
+                <g opacity={0.65}>
+                  <circle r={8.5} fill="#11161f" stroke="#94a3b8" strokeWidth={1.6} />
+                  <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#ef4444" strokeWidth={2.2} />
                 </g>
               ) : (
                 <>
+                  {/* GTA-style red enemy dot with crisp black outer ring */}
                   <circle
-                    r={10}
-                    fill={
-                      enemy.role === 'lieutenant'
-                        ? '#991b1b'
-                        : isTargeted
-                          ? '#e11d48'
-                          : '#dc2626'
-                    }
-                    stroke={isTargeted ? '#ffffff' : '#fecaca'}
-                    strokeWidth={isTargeted ? 2.2 : 1.5}
+                    r={enemy.role === 'lieutenant' ? 11.5 : 9.5}
+                    fill={enemy.role === 'lieutenant' ? '#b91c1c' : '#e53935'}
+                    stroke="#0b0f18"
+                    strokeWidth={2.4}
                   />
-                  {/* Facing direction notch */}
+                  {enemy.role === 'lieutenant' && (
+                    <polygon points="0,-5.5 1.8,-1.5 5.5,-1.5 2.5,1 3.5,5 0,2.5 -3.5,5 -2.5,1 -5.5,-1.5 -1.8,-1.5" fill="#ffcb47" />
+                  )}
+                  {/* Facing direction tick */}
                   <line
                     x1={0}
                     y1={0}
                     x2={Math.cos((enemy.facingDeg * Math.PI) / 180) * 14}
                     y2={Math.sin((enemy.facingDeg * Math.PI) / 180) * 14}
                     stroke="#ffffff"
-                    strokeWidth={2}
+                    strokeWidth={2.2}
                     strokeLinecap="round"
                   />
                   {enemy.hasRadio && (
-                    <circle cx={9} cy={-9} r={4.5} fill="#f59e0b" stroke="#090d16" strokeWidth={1} />
+                    <circle cx={9} cy={-9} r={4.5} fill="#ffcb47" stroke="#0b0f18" strokeWidth={1.4} />
                   )}
                 </>
               )}
@@ -549,10 +544,10 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
                 <text
                   y={-15}
                   textAnchor="middle"
-                  fill={isEliminated ? '#64748b' : isTargeted ? '#fda4af' : '#fca5a5'}
+                  fill={isEliminated ? '#94a3b8' : isTargeted ? '#ffcb47' : '#ffffff'}
                   fontSize={10}
                   fontWeight={700}
-                  style={{ textShadow: '0 1px 4px #000' }}
+                  style={{ textShadow: '0 1px 3px #000, 0 0 6px #000' }}
                 >
                   {enemy.label}
                   {enemy.hasRadio && !isEliminated ? ' 📻' : ''}
@@ -561,6 +556,21 @@ export const BlueprintSvg: React.FC<BlueprintSvgProps> = ({
             </g>
           );
         })}
+      </g>
+
+      {/* Authentic GTA North Compass Blip (top-right corner) */}
+      <g transform={`translate(${floor.width - 36}, 34)`}>
+        <circle r={14} fill="#11161f" stroke="#ffffff" strokeWidth={1.8} />
+        <text
+          textAnchor="middle"
+          y={5}
+          fill="#ffffff"
+          fontSize={13}
+          fontWeight={900}
+          fontFamily="Oswald, Impact, sans-serif"
+        >
+          N
+        </text>
       </g>
     </svg>
   );

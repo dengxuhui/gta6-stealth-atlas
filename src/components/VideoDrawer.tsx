@@ -25,17 +25,18 @@ export const VideoDrawer: React.FC = () => {
     : null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 w-[360px] sm:w-[440px] bg-slate-950/95 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md">
-      <div className="px-3.5 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+    <div className="fixed bottom-4 left-4 z-50 w-[360px] sm:w-[460px] bg-[#0b0f18]/96 border border-white/20 shadow-2xl overflow-hidden backdrop-blur-md">
+      <div className="h-0.5 w-full vice-gradient-bar" />
+      <div className="px-3.5 py-2.5 bg-[#121827] border-b border-white/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Video className="w-4 h-4 text-pink-400 shrink-0" />
-          <span className="text-xs font-bold text-slate-100 truncate">
-            {src ? `${src.title} (${videoTimestampSec}s)` : '视频时间戳联动演示'}
+          <Video className="w-4 h-4 text-[#ff2e93] shrink-0" />
+          <span className="text-xs font-bold text-white truncate">
+            {src ? `${src.title} (${videoTimestampSec}s)` : '实录视频联动'}
           </span>
         </div>
         <button
           onClick={closeVideo}
-          className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 cursor-pointer"
+          className="p-1 text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -54,20 +55,17 @@ export const VideoDrawer: React.FC = () => {
       ) : (
         <div className="p-5 text-xs text-slate-300 space-y-2">
           <p>该路线暂未关联实录视频片段。</p>
-          <p className="text-slate-400">
-            请稍候通过采集管线补充对应的 B站 / YouTube 实机潜行视频。
-          </p>
         </div>
       )}
 
       {src && (
-        <div className="px-3.5 py-2 bg-slate-900/80 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="px-3.5 py-2 bg-[#0d121d] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
           <span className="truncate">原作者：{src.author}</span>
           <a
             href={src.url}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1 text-cyan-300 hover:text-cyan-200 shrink-0"
+            className="flex items-center gap-1 text-[#2de2e6] hover:text-white shrink-0 font-semibold"
           >
             前往原视频
             <ExternalLink className="w-3 h-3" />
