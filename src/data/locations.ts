@@ -6,7 +6,9 @@ import { POLILLA_HIDEOUTS } from './hideouts/polilla';
 import { GUARDIA_HIDEOUTS } from './hideouts/guardia';
 import { FINAL_CHAPTER_HIDEOUTS } from './hideouts/finalChapter';
 import { PTT_HIDEOUTS } from './hideouts/ptt';
+import { SAN4SAN_HIDEOUTS } from './hideouts/san4san';
 import { INDEPENDENT_PART1_HIDEOUTS } from './hideouts/independent1';
+import { INDEPENDENT_PART2_HIDEOUTS } from './hideouts/independent2';
 
 export const SEED_LOCATIONS: TacticalLocation[] = [
   ...KOLT_HIDEOUTS,
@@ -16,5 +18,7 @@ export const SEED_LOCATIONS: TacticalLocation[] = [
   ...GUARDIA_HIDEOUTS,
   ...FINAL_CHAPTER_HIDEOUTS,
   ...PTT_HIDEOUTS,
+  ...SAN4SAN_HIDEOUTS,
   ...INDEPENDENT_PART1_HIDEOUTS,
+  ...INDEPENDENT_PART2_HIDEOUTS,
 ];
