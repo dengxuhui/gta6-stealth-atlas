@@ -22,21 +22,23 @@ export function App() {
   }, []);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#141a26] text-slate-100 select-none">
+    <div className="relative h-screen w-screen overflow-hidden gta-map-bg text-slate-100 select-none flex flex-col">
       {/* Subtle 2px Vice City sunset top hairline */}
-      <div className="fixed top-0 left-0 right-0 h-[2px] vice-gradient-bar z-50 pointer-events-none" />
+      <div className="h-[2px] w-full vice-gradient-bar shrink-0 z-50" />
 
-      {/* 100vw x 100vh Full-Bleed Interactive GTA 6 Radar Canvas */}
-      <TacticalMapViewer
-        pickerOpen={pickerOpen}
-        onTogglePicker={() => setPickerOpen((v) => !v)}
-      />
+      {/* Main Map Area (top HUD + unobstructed centered radar canvas) */}
+      <div className="flex-1 min-h-0 flex flex-col relative">
+        <TacticalMapViewer
+          pickerOpen={pickerOpen}
+          onTogglePicker={() => setPickerOpen((v) => !v)}
+        />
+      </div>
+
+      {/* Bottom Floating-Style Mission Dock + Prep Loadout (zero overlap with map!) */}
+      <StepPanel />
 
       {/* Floating Location & Category Command Drawer (on-demand) */}
       {pickerOpen && <LocationSidebar onClose={() => setPickerOpen(false)} />}
-
-      {/* Bottom-Center Floating Mission Objective & Timeline Dock */}
-      <StepPanel />
 
       {/* Floating Picture-in-Picture Video Drawer */}
       <VideoDrawer />

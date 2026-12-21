@@ -62,37 +62,39 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full gta-map-bg overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col relative overflow-hidden">
       {/* ================================================================
-          TOP FLOATING HUD BAR (3 minimal glass islands, zero SaaS chrome)
+          TOP FLOATING HUD ROW (dedicated safe row -> zero overlap & zero clipping)
          ================================================================ */}
-      <div className="fixed top-3.5 left-3.5 right-3.5 z-30 flex flex-wrap items-center justify-between gap-2.5 pointer-events-none">
+      <div className="w-full px-3 sm:px-4 pt-2.5 pb-1 z-30 flex flex-wrap items-center justify-between gap-2 shrink-0">
         {/* 1. Top-Left Island: Brand + Location Selector + Safe Code */}
-        <div className="flex items-center gap-1.5 pointer-events-auto">
+        <div className="flex items-center gap-1.5 min-w-0">
           <button
             onClick={onTogglePicker}
-            className={`group flex items-center gap-2.5 px-3 py-2 bg-[#0b0f18]/88 border backdrop-blur-xl shadow-xl transition cursor-pointer ${
+            className={`group flex items-center gap-2 px-2.5 py-1.5 bg-[#0b0f18]/88 border backdrop-blur-xl shadow-xl transition cursor-pointer min-w-0 ${
               pickerOpen
                 ? 'border-[#ff2e93]'
                 : 'border-white/15 hover:border-white/35'
             }`}
           >
-            <span className="px-1.5 py-0.5 bg-gradient-to-br from-[#ff2e93] via-[#ff7b54] to-[#ffcb47] text-[#0b0f18] font-gta-display text-base leading-none">
+            <span className="px-1.5 py-0.5 bg-gradient-to-br from-[#ff2e93] via-[#ff7b54] to-[#ffcb47] text-[#0b0f18] font-gta-display text-base leading-none shrink-0">
               VI
             </span>
-            <div className="text-left leading-tight">
+            <div className="text-left leading-tight min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-extrabold text-white">{location.name.zh}</span>
-                <span className="hidden sm:inline text-[11px] font-gta-hud uppercase tracking-wider text-[#ff85c0]">
+                <span className="text-xs sm:text-sm font-extrabold text-white truncate">
+                  {location.name.zh}
+                </span>
+                <span className="hidden md:inline text-[11px] font-gta-hud uppercase tracking-wider text-[#ff85c0] truncate">
                   {location.name.en}
                 </span>
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-[10px] text-slate-400 truncate">
                 {location.faction.split('（')[0]} · {'★'.repeat(location.difficulty)}
               </div>
             </div>
             <ChevronDown
-              className={`w-4 h-4 text-slate-400 group-hover:text-white transition-transform ${
+              className={`w-4 h-4 text-slate-400 group-hover:text-white transition-transform shrink-0 ${
                 pickerOpen ? 'rotate-180 text-[#ff2e93]' : ''
               }`}
             />
@@ -102,7 +104,7 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
             <button
               onClick={handleCopySafe}
               title="点击复制保险箱密码"
-              className="flex items-center gap-1.5 px-2.5 py-2.5 bg-[#0b0f18]/88 border border-[#5ec768]/45 backdrop-blur-xl text-[#5ec768] hover:bg-[#5ec768]/15 text-xs font-mono font-bold shadow-xl transition cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-2 bg-[#0b0f18]/88 border border-[#5ec768]/45 backdrop-blur-xl text-[#5ec768] hover:bg-[#5ec768]/15 text-xs font-mono font-bold shadow-xl transition cursor-pointer shrink-0"
             >
               <KeyRound className="w-3.5 h-3.5" />
               <span>{location.safeCode}</span>
@@ -113,7 +115,7 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
         </div>
 
         {/* 2. Top-Center Island: Approach / Route Style Segmented Pill */}
-        <div className="hidden lg:flex items-center gap-1 bg-[#0b0f18]/88 border border-white/15 backdrop-blur-xl p-1 shadow-xl pointer-events-auto">
+        <div className="hidden lg:flex items-center gap-1 bg-[#0b0f18]/88 border border-white/15 backdrop-blur-xl p-1 shadow-xl">
           {location.routes.map((r) => {
             const active = r.id === route?.id;
             const styleMeta = ROUTE_STYLE_META[r.style];
@@ -121,19 +123,23 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
               <button
                 key={r.id}
                 onClick={() => selectRoute(r.id)}
-                className={`px-3 py-1.5 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                   active
                     ? 'bg-white text-[#0b0f18] shadow'
                     : 'text-slate-300 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <span
-                  className="w-2 h-2 rounded-full"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: styleMeta.color }}
                 />
                 <span>{styleMeta.shortLabel}</span>
                 {r.sourceVideo && (
-                  <span className={`text-[10px] font-normal ${active ? 'text-slate-600' : 'text-slate-400'}`}>
+                  <span
+                    className={`hidden xl:inline text-[10px] font-normal ${
+                      active ? 'text-slate-600' : 'text-slate-400'
+                    }`}
+                  >
                     · {r.sourceVideo.author}
                   </span>
                 )}
@@ -143,10 +149,10 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
         </div>
 
         {/* 3. Top-Right Island: Floor Switcher + Loot & Layers Popovers + Done */}
-        <div className="relative flex items-center gap-1.5 pointer-events-auto">
+        <div className="relative flex items-center gap-1.5 shrink-0">
           {/* Floors */}
           <div className="flex items-center gap-0.5 bg-[#0b0f18]/88 border border-white/15 backdrop-blur-xl p-1 shadow-xl">
-            <Layers className="w-3.5 h-3.5 text-[#ff2e93] mx-1.5" />
+            <Layers className="w-3.5 h-3.5 text-[#ff2e93] mx-1" />
             {location.floors.map((f) => {
               const active = f.id === floor.id;
               const hasActiveStep = activeStep?.floor === f.id;
@@ -169,18 +175,18 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
             })}
           </div>
 
-          {/* Loot & Gear Popover Trigger */}
+          {/* Loot Popover Trigger */}
           <button
             onClick={() => {
               setLootOpen((v) => !v);
               setLayersOpen(false);
             }}
-            className={`flex items-center gap-1.5 px-2.5 py-2 bg-[#0b0f18]/88 border backdrop-blur-xl text-xs font-bold shadow-xl transition cursor-pointer ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 bg-[#0b0f18]/88 border backdrop-blur-xl text-xs font-bold shadow-xl transition cursor-pointer ${
               lootOpen
                 ? 'border-[#5ec768] text-[#5ec768]'
                 : 'border-white/15 text-slate-200 hover:border-white/35'
             }`}
-            title="关键战利品与推荐装备"
+            title="关键战利品清单"
           >
             <Package className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">战利品</span>
@@ -192,7 +198,7 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
               setLayersOpen((v) => !v);
               setLootOpen(false);
             }}
-            className={`flex items-center gap-1.5 px-2.5 py-2 bg-[#0b0f18]/88 border backdrop-blur-xl text-xs font-bold shadow-xl transition cursor-pointer ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 bg-[#0b0f18]/88 border backdrop-blur-xl text-xs font-bold shadow-xl transition cursor-pointer ${
               layersOpen
                 ? 'border-[#2de2e6] text-[#2de2e6]'
                 : 'border-white/15 text-slate-200 hover:border-white/35'
@@ -206,7 +212,7 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
           {/* Mark Passed Toggle */}
           <button
             onClick={() => toggleCompleted(location.id)}
-            className={`flex items-center gap-1 px-2.5 py-2 bg-[#0b0f18]/88 border backdrop-blur-xl text-xs font-bold shadow-xl transition cursor-pointer ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 bg-[#0b0f18]/88 border backdrop-blur-xl text-xs font-bold shadow-xl transition cursor-pointer ${
               isDone
                 ? 'border-[#5ec768] text-[#5ec768]'
                 : 'border-white/15 text-slate-400 hover:text-white'
@@ -214,12 +220,12 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
             title="标记本据点已清剿"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{isDone ? 'PASSED' : '未清剿'}</span>
+            <span className="hidden xl:inline">{isDone ? 'PASSED' : '未清剿'}</span>
           </button>
 
           {/* Floating Layers Popover */}
           {layersOpen && (
-            <div className="absolute top-12 right-0 w-48 bg-[#0b0f18]/95 border border-white/15 backdrop-blur-xl p-2 shadow-2xl space-y-1 z-40">
+            <div className="absolute top-11 right-0 w-48 bg-[#0b0f18]/96 border border-white/15 backdrop-blur-xl p-2 shadow-2xl space-y-1 z-40">
               {(
                 [
                   ['fov', '守卫视野锥'],
@@ -247,126 +253,112 @@ export const TacticalMapViewer: React.FC<TacticalMapViewerProps> = ({
             </div>
           )}
 
-          {/* Floating Loot & Gear Popover */}
+          {/* Floating Loot Popover */}
           {lootOpen && (
-            <div className="absolute top-12 right-0 w-76 bg-[#0b0f18]/95 border border-white/15 backdrop-blur-xl p-3.5 shadow-2xl space-y-3 z-40">
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-gta-hud uppercase tracking-widest text-[#5ec768]">
-                  KEY VALUABLES · 关键战利品
-                </div>
-                <ul className="text-xs text-slate-200 space-y-1 list-disc list-inside">
-                  {location.rewards.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+            <div className="absolute top-11 right-0 w-80 bg-[#0b0f18]/96 border border-white/15 backdrop-blur-xl p-3.5 shadow-2xl space-y-2.5 z-40">
+              <div className="text-[11px] font-gta-hud uppercase tracking-widest text-[#5ec768]">
+                KEY VALUABLES · 本据点关键战利品
               </div>
-              {route && (
-                <div className="pt-2 border-t border-white/10 space-y-1.5">
-                  <div className="text-[11px] font-gta-hud uppercase tracking-widest text-[#ffcb47]">
-                    RECOMMENDED GEAR · 推荐装备
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {route.requiredGear.map((g) => (
-                      <span
-                        key={g}
-                        className="text-[11px] px-2 py-0.5 bg-white/5 border border-white/10 text-slate-200"
-                      >
-                        {g}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <ul className="text-xs text-slate-200 space-y-1.5 list-disc list-inside leading-relaxed">
+                {location.rewards.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
       </div>
 
       {/* ================================================================
-          FULL-BLEED INTERACTIVE PAN / ZOOM MAP CANVAS
+          UNOBSTRUCTED PAN / ZOOM MAP VIEWPORT (strictly fits between top HUD and bottom Dock)
          ================================================================ */}
-      <TransformWrapper
-        key={`${location.id}-${floor.id}`}
-        initialScale={1}
-        minScale={0.55}
-        maxScale={4}
-        centerOnInit
-        wheel={{ step: 0.12 }}
-      >
-        {({ zoomIn, zoomOut, resetTransform }) => (
-          <>
-            <TransformComponent
-              wrapperStyle={{ width: '100%', height: '100%' }}
-              contentStyle={{
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <div className="w-full max-w-[1320px] aspect-[11/7] px-4 pt-16 pb-36">
-                <BlueprintSvg
-                  location={location}
-                  floor={floor}
-                  route={route}
-                  currentStepIndex={currentStepIndex}
-                  layers={layers}
-                  onSelectStep={(idx) => setStepIndex(idx)}
-                />
+      <div className="flex-1 min-h-0 relative overflow-hidden">
+        <TransformWrapper
+          key={`${location.id}-${floor.id}`}
+          initialScale={1}
+          minScale={0.55}
+          maxScale={4}
+          centerOnInit
+          wheel={{ step: 0.12 }}
+        >
+          {({ zoomIn, zoomOut, resetTransform }) => (
+            <>
+              <TransformComponent
+                wrapperStyle={{ width: '100%', height: '100%' }}
+                contentStyle={{
+                  width: '100%',
+                  height: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '8px 16px',
+                }}
+              >
+                <div className="h-full w-full flex items-center justify-center">
+                  <div className="max-w-full max-h-full aspect-[11/7] h-full">
+                    <BlueprintSvg
+                      location={location}
+                      floor={floor}
+                      route={route}
+                      currentStepIndex={currentStepIndex}
+                      layers={layers}
+                      onSelectStep={(idx) => setStepIndex(idx)}
+                    />
+                  </div>
+                </div>
+              </TransformComponent>
+
+              {/* Bottom-Left Compact Zoom Controls (inside map viewport) */}
+              <div className="absolute bottom-2.5 left-3.5 z-20 hidden sm:flex flex-col gap-0.5 bg-[#0b0f18]/88 border border-white/15 backdrop-blur-xl p-1 shadow-xl">
+                <button
+                  onClick={() => zoomIn()}
+                  title="放大"
+                  className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => zoomOut()}
+                  title="缩小"
+                  className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => resetTransform()}
+                  title="重置视角"
+                  className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <Maximize2 className="w-4 h-4" />
+                </button>
               </div>
-            </TransformComponent>
+            </>
+          )}
+        </TransformWrapper>
 
-            {/* Bottom-Left Compact Zoom Controls */}
-            <div className="fixed bottom-4 left-4 z-20 hidden sm:flex flex-col gap-0.5 bg-[#0b0f18]/88 border border-white/15 backdrop-blur-xl p-1 shadow-xl">
-              <button
-                onClick={() => zoomIn()}
-                title="放大"
-                className="p-2 text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => zoomOut()}
-                title="缩小"
-                className="p-2 text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              >
-                <ZoomOut className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => resetTransform()}
-                title="重置视角"
-                className="p-2 text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              >
-                <Maximize2 className="w-4 h-4" />
-              </button>
-            </div>
-          </>
-        )}
-      </TransformWrapper>
-
-      {/* Bottom-Right Ultra-Compact GTA Radar Legend */}
-      <div className="fixed bottom-4 right-4 z-20 hidden xl:flex items-center gap-3 bg-[#0b0f18]/85 border border-white/15 backdrop-blur-xl px-3 py-1.5 text-[11px] text-slate-300 shadow-xl">
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#e53935] ring-1 ring-white/40" />
-          守卫
-        </span>
-        <span className="flex items-center gap-1">
-          <GtaLegendBlip type="safe" size={16} />
-          保险箱
-        </span>
-        <span className="flex items-center gap-1">
-          <GtaLegendBlip type="loot_weapon" size={16} />
-          武器
-        </span>
-        <span className="flex items-center gap-1">
-          <GtaLegendBlip type="loot_valuable" size={16} />
-          货品
-        </span>
-        <span className="flex items-center gap-1">
-          <GtaLegendBlip type="vehicle_extract" size={16} />
-          载具
-        </span>
+        {/* Bottom-Right Compact GTA Radar Legend (inside map viewport) */}
+        <div className="absolute bottom-2.5 right-3.5 z-20 hidden lg:flex items-center gap-3 bg-[#0b0f18]/85 border border-white/15 backdrop-blur-xl px-2.5 py-1.5 text-[11px] text-slate-300 shadow-xl">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#e53935] ring-1 ring-white/40" />
+            守卫
+          </span>
+          <span className="flex items-center gap-1">
+            <GtaLegendBlip type="safe" size={16} />
+            保险箱
+          </span>
+          <span className="flex items-center gap-1">
+            <GtaLegendBlip type="loot_weapon" size={16} />
+            武器
+          </span>
+          <span className="flex items-center gap-1">
+            <GtaLegendBlip type="loot_valuable" size={16} />
+            货品
+          </span>
+          <span className="flex items-center gap-1">
+            <GtaLegendBlip type="vehicle_extract" size={16} />
+            载具
+          </span>
+        </div>
       </div>
     </div>
   );
