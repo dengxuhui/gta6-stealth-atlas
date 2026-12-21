@@ -53,9 +53,9 @@ export const VideoDrawer: React.FC = () => {
         </div>
       ) : (
         <div className="p-5 text-xs text-slate-300 space-y-2">
-          <p>该路线尚未绑定实录视频 BV 号或 YouTube ID。</p>
+          <p>该路线暂未关联实录视频片段。</p>
           <p className="text-slate-400">
-            你可以点击右上角进入 <strong className="text-cyan-300">Route Studio 标注台</strong>，填入你收集的 B站 BV 号或 YouTube 视频 ID，即可实现每一步骤按秒自动跳转。
+            请稍候通过采集管线补充对应的 B站 / YouTube 实机潜行视频。
           </p>
         </div>
       )}

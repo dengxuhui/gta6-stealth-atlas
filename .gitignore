@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets, cache & Cloudflare wrangler state
+.env
+cache/
+.wrangler/

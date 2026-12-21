@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "pnpm build && npx --yes wrangler pages deploy dist --project-name gta6-stealth-atlas --branch main"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

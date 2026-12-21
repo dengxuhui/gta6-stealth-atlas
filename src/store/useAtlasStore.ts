@@ -1,21 +1,8 @@
 import { create } from 'zustand';
 import { SEED_LOCATIONS } from '../data/locations';
-import type { TacticalLocation, TacticalRoute } from '../types/tactical';
+import type { TacticalLocation } from '../types/tactical';
 
-const STORAGE_LOCATIONS_KEY = 'gta6_atlas_custom_locations_v1';
 const STORAGE_COMPLETED_KEY = 'gta6_atlas_completed_v1';
-
-function loadInitialLocations(): TacticalLocation[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_LOCATIONS_KEY);
-    if (!raw) return SEED_LOCATIONS;
-    const parsed = JSON.parse(raw) as TacticalLocation[];
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-  } catch {
-    // ignore storage errors
-  }
-  return SEED_LOCATIONS;
-}
 
 function loadCompletedIds(): string[] {
   try {
@@ -37,7 +24,6 @@ export interface MapLayerFlags {
 }
 
 interface AtlasState {
-  mode: 'viewer' | 'studio';
   locations: TacticalLocation[];
   selectedLocationId: string;
   selectedRouteId: string;
@@ -50,7 +36,6 @@ interface AtlasState {
   videoDrawerOpen: boolean;
   videoTimestampSec: number;
 
-  setMode: (mode: 'viewer' | 'studio') => void;
   selectLocation: (locationId: string) => void;
   selectRoute: (routeId: string) => void;
   selectFloor: (floorId: string) => void;
@@ -63,19 +48,12 @@ interface AtlasState {
   toggleCompleted: (locationId: string) => void;
   openVideoAt: (seconds: number) => void;
   closeVideo: () => void;
-
-  // Studio mutations
-  updateLocation: (updated: TacticalLocation) => void;
-  addRouteToLocation: (locationId: string, route: TacticalRoute) => void;
-  resetAllData: () => void;
 }
 
-const initialLocations = loadInitialLocations();
-const firstLoc = initialLocations[0];
+const firstLoc = SEED_LOCATIONS[0];
 
 export const useAtlasStore = create<AtlasState>((set, get) => ({
-  mode: 'viewer',
-  locations: initialLocations,
+  locations: SEED_LOCATIONS,
   selectedLocationId: firstLoc.id,
   selectedRouteId: firstLoc.routes[0]?.id ?? '',
   selectedFloorId: firstLoc.floors[0]?.id ?? '1f',
@@ -91,8 +69,6 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   completedIds: loadCompletedIds(),
   videoDrawerOpen: false,
   videoTimestampSec: 0,
-
-  setMode: (mode) => set({ mode, isPlaying: false }),
 
   selectLocation: (locationId) => {
     const loc = get().locations.find((l) => l.id === locationId);
@@ -197,49 +173,4 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
 
   openVideoAt: (seconds) => set({ videoDrawerOpen: true, videoTimestampSec: seconds }),
   closeVideo: () => set({ videoDrawerOpen: false }),
-
-  updateLocation: (updated) =>
-    set((state) => {
-      const next = state.locations.map((l) => (l.id === updated.id ? updated : l));
-      try {
-        localStorage.setItem(STORAGE_LOCATIONS_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return { locations: next };
-    }),
-
-  addRouteToLocation: (locationId, route) =>
-    set((state) => {
-      const next = state.locations.map((l) =>
-        l.id === locationId ? { ...l, routes: [...l.routes, route] } : l
-      );
-      try {
-        localStorage.setItem(STORAGE_LOCATIONS_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return {
-        locations: next,
-        selectedRouteId: route.id,
-        currentStepIndex: 0,
-      };
-    }),
-
-  resetAllData: () => {
-    try {
-      localStorage.removeItem(STORAGE_LOCATIONS_KEY);
-    } catch {
-      // ignore
-    }
-    const first = SEED_LOCATIONS[0];
-    set({
-      locations: SEED_LOCATIONS,
-      selectedLocationId: first.id,
-      selectedRouteId: first.routes[0]?.id ?? '',
-      selectedFloorId: first.floors[0]?.id ?? '1f',
-      currentStepIndex: 0,
-      isPlaying: false,
-    });
-  },
 }));

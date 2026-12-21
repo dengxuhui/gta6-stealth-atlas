@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { Compass, Menu, PenTool, Radar, X } from 'lucide-react';
-import { useAtlasStore } from './store/useAtlasStore';
+import { Menu, Radar, X } from 'lucide-react';
 import { LocationSidebar } from './components/LocationSidebar';
 import { TacticalMapViewer } from './components/TacticalMapViewer';
 import { StepPanel } from './components/StepPanel';
-import { RouteStudio } from './components/RouteStudio';
 import { VideoDrawer } from './components/VideoDrawer';
 
 export function App() {
-  const { mode, setMode } = useAtlasStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -31,7 +28,7 @@ export function App() {
                 GTA 6 战术潜行路线图
               </h1>
               <span className="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                MVP v0.1
+                v0.2 · 视频实录校验
               </span>
             </div>
             <p className="hidden sm:block text-[10px] text-slate-400">
@@ -40,30 +37,12 @@ export function App() {
           </div>
         </div>
 
-        {/* Mode Switcher: Viewer vs Route Studio */}
-        <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1">
-          <button
-            onClick={() => setMode('viewer')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              mode === 'viewer'
-                ? 'bg-cyan-500 text-slate-950 shadow'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Compass className="w-3.5 h-3.5" />
-            战术地图阅读器
-          </button>
-          <button
-            onClick={() => setMode('studio')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              mode === 'studio'
-                ? 'bg-amber-400 text-slate-950 shadow'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <PenTool className="w-3.5 h-3.5" />
-            Route Studio 标注台
-          </button>
+        <div className="hidden md:flex items-center gap-2 text-[11px] text-slate-400">
+          <span className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800">
+            快捷键：<kbd className="text-slate-200 font-mono">←</kbd> /{' '}
+            <kbd className="text-slate-200 font-mono">→</kbd> 切步 ·{' '}
+            <kbd className="text-slate-200 font-mono">Space</kbd> 自动演示
+          </span>
         </div>
       </header>
 
@@ -86,14 +65,10 @@ export function App() {
         )}
 
         {/* Main Content Area */}
-        {mode === 'viewer' ? (
-          <main className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
-            <TacticalMapViewer />
-            <StepPanel />
-          </main>
-        ) : (
-          <RouteStudio />
-        )}
+        <main className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
+          <TacticalMapViewer />
+          <StepPanel />
+        </main>
       </div>
 
       {/* Floating Video Timestamp Sync Drawer */}
