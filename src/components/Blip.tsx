@@ -174,3 +174,13 @@ export const PlayerArrow: React.FC<{ r: number; deg: number }> = ({ r, deg }) =>
     />
   </g>
 );
+
+/** 有实机截图：一张小照片，和监控摄像头的图标区分开 */
+export const PhotoMark: React.FC<{ r: number }> = ({ r }) => (
+  <g transform={`scale(${r / 12})`}>
+    <rect x={-13} y={-10.5} width={26} height={21} rx={4} fill={INK} />
+    <rect x={-11} y={-8.5} width={22} height={17} rx={2.5} fill="#f6f0e4" />
+    <circle cx={5.5} cy={-3.5} r={2} fill={INK} />
+    <path d="M-9 6L-3.5 -2.5L0.5 3L3 0.5L8.5 6Z" fill={INK} />
+  </g>
+);

@@ -55,6 +55,13 @@ export function parseSafe(raw?: string): SafeInfo | undefined {
   return { code, hint };
 }
 
+/** 标签写明不用密码、直接撬开的保险箱 */
+export const isUncoded = (label: string) => /免密|无密码|无需密码|直接撬/.test(label);
+
+/** 这一步是找到写着密码的纸条，而不是输入密码 */
+export const findsCode = (text: string, code: string) =>
+  !text.includes('输入') && new RegExp(`${code}\\s*(?:密码)?(?:纸条|线索)|(?:纸条|线索)[（(\\s]*${code}`).test(text);
+
 export function splitSentences(tip: string): string[] {
   return tip
     .split(/[。；]/)

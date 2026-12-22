@@ -19,7 +19,7 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
       '后院制毒棚与 1F 制毒工作台成批冰毒与现金（单趟总计约 $4,480+）',
     ],
     summary:
-      '按 Perfect Score（jagBMdN6ydU）实录 1:1 复原：从贝尔维尔大院后侧围栏缺口潜入，先摸进东侧独立制毒棚勒晕制毒员并查看记事本拿到密码 2121；随后绕至主仓库西墙借剪叉式升降台登顶、从天窗空降至 2F 廊桥，开 2121 保险箱并拿 Throttler Verro 霰弹枪；最后下 1F 扫空冰毒工作台，骑车库内的 Western Searing Zombie Bobber 沿排水渠撤离。',
+      '按 Perfect Score（jagBMdN6ydU）实录 1:1 复原：从贝尔维尔大院后侧围栏缺口潜入，先摸进东侧独立制毒棚勒晕制毒员并查看记事本拿到密码 2121；出棚后踩墙边的蓝色集装箱爬上屋顶、从天窗跳进 2F，开 2121 保险箱并拿 Throttler Verro 霰弹枪；最后下 1F 扫空冰毒工作台，骑车库内的 Western Searing Zombie Bobber 沿排水渠撤离。',
     floors: [
       {
         id: '1f',
@@ -29,7 +29,7 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
         zones: [
           { id: 'ff-rear-yard', label: '北侧围栏缺口与货柜空地（Navitrak 蓝柜）', x: 50, y: 40, w: 990, h: 170, kind: 'outdoor' },
           { id: 'ff-lab-shed', label: '东侧独立制毒棚（密码 2121 记事本 / 冰毒架）', x: 750, y: 230, w: 260, h: 195, kind: 'restricted' },
-          { id: 'ff-west-alley', label: '西侧外墙与剪叉升降台（登顶入口）', x: 50, y: 230, w: 120, h: 310, kind: 'outdoor' },
+          { id: 'ff-west-alley', label: '西侧外墙空地', x: 50, y: 230, w: 120, h: 310, kind: 'outdoor' },
           { id: 'ff-main-floor', label: '主仓库 1F 制毒工作台区（办公室正下方）', x: 170, y: 230, w: 320, h: 310, kind: 'restricted' },
           { id: 'ff-garage-bay', label: '主仓库 1F 车库位（Searing Zombie Bobber）', x: 490, y: 230, w: 220, h: 310, kind: 'indoor' },
           { id: 'ff-drain-exit', label: '南侧农场院道与混凝土排水渠撤离口', x: 50, y: 540, w: 990, h: 120, kind: 'road' },
@@ -61,7 +61,7 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
           { id: 'ff-tank1', x: 340, y: 85, w: 120, h: 42, kind: 'container', label: '立式储油罐' },
           { id: 'ff-navitrak', x: 520, y: 72, w: 175, h: 58, kind: 'container', label: 'Navitrak 集装箱' },
           { id: 'ff-barrier', x: 420, y: 155, w: 110, h: 24, kind: 'cover', label: '混凝土掩体墙' },
-          { id: 'ff-lift', x: 112, y: 340, w: 52, h: 85, kind: 'vehicle', label: '黄色剪叉升降台' },
+          { id: 'ff-container', x: 590, y: 182, w: 110, h: 46, kind: 'container', label: '蓝色集装箱（踩它上屋顶）' },
           { id: 'ff-meth-t1', x: 220, y: 315, w: 155, h: 52, kind: 'table', label: '1F 冰毒包装工作台 A' },
           { id: 'ff-meth-t2', x: 220, y: 410, w: 155, h: 52, kind: 'table', label: '1F 冰毒提纯工作台 B' },
           { id: 'ff-shed-freezer', x: 895, y: 265, w: 85, h: 125, kind: 'container', label: '蓝光冷藏制毒架' },
@@ -75,7 +75,7 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
         width: 1100,
         height: 700,
         zones: [
-          { id: 'ff-roof-west', label: '西侧屋顶斜坡（剪叉升降台登顶 → 开放天窗）', x: 100, y: 160, w: 220, h: 380, kind: 'outdoor' },
+          { id: 'ff-roof-north', label: '北侧屋顶（从集装箱爬上来 → 开着的天窗）', x: 320, y: 50, w: 410, h: 110, kind: 'outdoor' },
           { id: 'ff-catwalk', label: '2F 铁架过道与工作台区（Throttler Verro 霰弹枪）', x: 320, y: 160, w: 410, h: 170, kind: 'restricted' },
           { id: 'ff-office', label: '2F 角落主办公室（2121 桌下保险箱）', x: 320, y: 330, w: 245, h: 210, kind: 'restricted' },
           { id: 'ff-void', label: '1F 仓库挑空区（下方即制毒桌与车库）', x: 565, y: 330, w: 165, h: 210, kind: 'indoor' },
@@ -90,13 +90,13 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
           [565, 330, 565, 540],
         ],
         doors: [
-          { x1: 320, y1: 225, x2: 320, y2: 270 }, // Skylight drop onto upper catwalk
+          { x1: 415, y1: 160, x2: 465, y2: 160 }, // Skylight drop onto upper catwalk
           { x1: 425, y1: 330, x2: 470, y2: 330 }, // Catwalk to 2F corner office
           { x1: 635, y1: 330, x2: 685, y2: 330 }, // Interior stairs down to 1F
         ],
         obstacles: [
-          { id: 'ff-skylight', x: 240, y: 215, w: 68, h: 72, kind: 'cover', label: '开放式屋顶天窗' },
-          { id: 'ff-office-desk', x: 355, y: 425, w: 130, h: 55, kind: 'table', label: '办公桌（下藏 2121 保险箱）' },
+          { id: 'ff-skylight', x: 405, y: 90, w: 70, h: 62, kind: 'cover', label: '开放式屋顶天窗' },
+          { id: 'ff-office-desk', x: 355, y: 425, w: 130, h: 55, kind: 'table', label: '黑色立柜保险箱 (2121)' },
           { id: 'ff-gun-counter', x: 525, y: 185, w: 145, h: 48, kind: 'table', label: '武器箱工作台（Verro 霰弹枪）' },
           { id: 'ff-boxes', x: 365, y: 265, w: 48, h: 42, kind: 'container', label: '纸箱掩体' },
         ],
@@ -106,9 +106,9 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
       { id: 'ff-fence-entry', floor: '1f', type: 'entry', x: 258, y: 55, label: '北侧围栏缺口潜入点' },
       { id: 'ff-code-note', floor: '1f', type: 'loot_valuable', x: 825, y: 282, label: '制毒棚记事本 (2121)', note: '查看桌上记事本获取保险箱密码 2121' },
       { id: 'ff-shed-meth', floor: '1f', type: 'loot_valuable', x: 870, y: 365, label: '制毒棚冰毒货架' },
-      { id: 'ff-lift-climb', floor: '1f', type: 'stairs', x: 138, y: 382, label: '黄色升降台登屋顶' },
-      { id: 'ff-skylight-drop', floor: '2f', type: 'entry', x: 285, y: 248, label: '天窗空降 2F 廊桥' },
-      { id: 'ff-safe', floor: '2f', type: 'safe', x: 405, y: 455, label: '2F 办公桌下保险箱 (2121)' },
+      { id: 'ff-container-climb', floor: '1f', type: 'stairs', x: 645, y: 205, label: '踩蓝集装箱上屋顶' },
+      { id: 'ff-skylight-drop', floor: '2f', type: 'entry', x: 440, y: 121, label: '天窗跳进 2F' },
+      { id: 'ff-safe', floor: '2f', type: 'safe', x: 405, y: 455, label: '2F 办公室黑保险箱 (2121)' },
       { id: 'ff-shotgun', floor: '2f', type: 'loot_weapon', x: 595, y: 215, label: 'Throttler Verro 霰弹枪' },
       { id: 'ff-stairs-2f', floor: '2f', type: 'stairs', x: 660, y: 355, label: '下 1F 室内楼梯' },
       { id: 'ff-stairs-1f', floor: '1f', type: 'stairs', x: 445, y: 260, label: '室内楼梯口' },
@@ -117,7 +117,7 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
     ],
     enemies: [
       { id: 'ff-e1', label: '油罐区外围哨兵 #1', floor: '1f', x: 390, y: 175, facingDeg: 250, fovDeg: 65, fovRadius: 120, role: 'lookout' },
-      { id: 'ff-e2', label: '棚屋走廊巡逻 #2', floor: '1f', x: 650, y: 175, facingDeg: 180, fovDeg: 70, fovRadius: 125, patrolPath: [[580, 175], [730, 175]], role: 'patrol' },
+      { id: 'ff-e2', label: '棚屋走廊巡逻 #2', floor: '1f', x: 650, y: 150, facingDeg: 180, fovDeg: 70, fovRadius: 125, patrolPath: [[580, 150], [730, 150]], role: 'patrol' },
       { id: 'ff-e3', label: '制毒棚操作员 #3', floor: '1f', x: 830, y: 318, facingDeg: 270, fovDeg: 60, fovRadius: 95, role: 'guard' },
       { id: 'ff-e4', label: '2F 办公室看守 #4', floor: '2f', x: 495, y: 440, facingDeg: 210, fovDeg: 65, fovRadius: 110, hasRadio: true, role: 'lieutenant' },
       { id: 'ff-e5', label: '1F 院门巡逻 #5', floor: '1f', x: 355, y: 585, facingDeg: 0, fovDeg: 70, fovRadius: 125, patrolPath: [[275, 585], [470, 585]], role: 'patrol' },
@@ -126,14 +126,14 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
     routes: [
       {
         id: 'ff-roof-skylight-stealth',
-        title: '制毒棚取码 + 升降台天窗空降全收集（实录 1:1 复原）',
+        title: '制毒棚取码 + 集装箱上房跳天窗全收集（实录 1:1 复原）',
         style: 'silenced_precision',
         difficulty: 2,
         patchVersion: 'v1.02',
         requiredGear: ['消音手枪', '徒手近战'],
         estimatedTimeSec: 277,
         summary:
-          'Perfect Score（jagBMdN6ydU）实录全流程：北围栏缺口清外围哨兵 → 进东侧独立制毒棚勒晕操作员拿 2121 密码与冰毒 → 西墙升降台登顶跳天窗入 2F → 开 2121 保险箱 + 拿 Throttler Verro 霰弹枪 → 下 1F 扫毒台并骑 Searing Zombie Bobber 沿水渠逃离。',
+          'Perfect Score（jagBMdN6ydU）实录全流程：北围栏缺口清外围哨兵 → 进东侧独立制毒棚勒晕操作员拿 2121 密码与冰毒 → 踩棚边蓝集装箱上屋顶、跳天窗入 2F → 开 2121 保险箱 + 拿 Throttler Verro 霰弹枪 → 下 1F 扫毒台并骑 Searing Zombie Bobber 沿水渠逃离。',
         sourceVideo: {
           platform: 'youtube',
           videoId: 'jagBMdN6ydU',
@@ -167,19 +167,19 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
             step: 3,
             floor: '1f',
             action: 'move',
-            title: '绕至主仓库西墙，借黄色剪叉升降台爬上屋顶',
-            tip: '退出制毒棚后贴北侧空地返回主仓库西外墙，踩黄色剪叉升降台翻上金属斜顶，前往开放式屋顶天窗。',
-            path: [[750, 322], [725, 200], [115, 200], [138, 382]],
-            targetPoiId: 'ff-lift-climb',
+            title: '出棚踩蓝色集装箱，爬上主仓库屋顶',
+            tip: '出制毒棚就能看到靠墙的蓝色集装箱。爬上箱顶，翻上旁边的低屋顶，再攀一层到主屋顶，找掀开的那扇天窗。',
+            path: [[750, 322], [728, 280], [728, 205], [645, 205]],
+            targetPoiId: 'ff-container-climb',
             videoTimeSec: 120,
           },
           {
             step: 4,
             floor: '2f',
             action: 'crack_safe',
-            title: '天窗空降 2F 廊桥，清办公室守卫并输 2121 开保险箱',
-            tip: '蹲伏从开放天窗落到 2F 廊桥，推门进入角落主办公室解决看守 #4，在办公桌下方密码盘输入 2121 开启保险箱拿走首件关键贵重品与桌面现金。',
-            path: [[285, 248], [320, 248], [448, 248], [448, 330], [495, 440], [405, 455]],
+            title: '跳天窗进 2F，清办公室守卫并输 2121 开保险箱',
+            tip: '从天窗落到堆纸箱的 2F，推门进角落办公室解决看守 #4，在靠墙的黑色保险箱输入 2121，拿走首件关键贵重品与桌面现金。实录里下午 1 点左右 #4 正开着保险箱，放倒他就不用输密码。',
+            path: [[645, 85], [440, 121], [440, 160], [448, 248], [448, 330], [495, 440], [405, 455]],
             targetEnemyIds: ['ff-e4'],
             targetPoiId: 'ff-safe',
             videoTimeSec: 170,
@@ -216,7 +216,7 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
         requiredGear: ['消音手枪'],
         estimatedTimeSec: 196,
         summary:
-          'Trophy Tom（8JI5lQ_z1jA）实录 3 分钟速拿路线（适配 Kyle 支线后直接直奔贵重品）：跳过制毒棚，直接西墙登顶空降 2F 先拿 Throttler Verro 霰弹枪、输入已知密码 2121 开箱，再下 1F 骑走 Searing Zombie Bobber。',
+          'Trophy Tom（8JI5lQ_z1jA）实录 3 分钟速拿路线（适配 Kyle 支线后直接直奔贵重品）：跳过制毒棚，直接上屋顶跳天窗进 2F，先拿 Throttler Verro 霰弹枪、输入已知密码 2121 开箱，再下 1F 骑走 Searing Zombie Bobber。',
         sourceVideo: {
           platform: 'youtube',
           videoId: '8JI5lQ_z1jA',
@@ -229,9 +229,9 @@ export const FINAL_CHAPTER_HIDEOUTS: TacticalLocation[] = [
             step: 1,
             floor: '2f',
             action: 'loot',
-            title: '直奔西墙天窗空降 2F，先取 Throttler Verro 霰弹枪',
-            tip: '已掌握密码 2121 时无需绕路制毒棚，直接上屋顶跳天窗落入 2F 廊桥，先开工作台武器箱拿到 Throttler Verro（贵重品 1/3）。',
-            path: [[285, 248], [320, 248], [595, 215]],
+            title: '踩蓝集装箱上屋顶跳天窗，先取 Throttler Verro 霰弹枪',
+            tip: '已掌握密码 2121 时不用进制毒棚，直接踩旁边的蓝色集装箱上屋顶，跳天窗落入 2F，先开工作台武器箱拿到 Throttler Verro（贵重品 1/3）。',
+            path: [[645, 85], [440, 121], [440, 160], [470, 235], [595, 215]],
             targetPoiId: 'ff-shotgun',
             videoTimeSec: 10,
           },

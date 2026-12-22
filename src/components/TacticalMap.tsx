@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { selectCurrent, useAtlasStore } from '../store/useAtlasStore';
+import { shotsFor } from '../data/shots';
 import { POI_TONE, TONE_COLOR, type EnemyUnit, type PoiMarker, type Tone } from '../types/tactical';
 import {
   boundsOf,
@@ -21,7 +22,7 @@ import {
   type Rect,
 } from '../lib/mapGeometry';
 import { enemyNumber, floorName, floorRank, stripParens } from '../lib/text';
-import { BlipMark, PlayerArrow, POI_GLYPH } from './Blip';
+import { BlipMark, PhotoMark, PlayerArrow, POI_GLYPH } from './Blip';
 import { FloorPlan } from './FloorPlan';
 
 const INK = '#15131b';
@@ -59,7 +60,7 @@ const RouteLine: React.FC<{ pts: Pt[]; width: number; color: string; arrowGap: n
 
 export const TacticalMap: React.FC = () => {
   const state = useAtlasStore();
-  const { selectedFloorId, currentStepIndex, showAll, selectFloor, goToStep, setShowAll, setPlaying } =
+  const { selectedFloorId, currentStepIndex, showAll, selectFloor, goToStep, setShowAll, setPlaying, openShot } =
     state;
   const { loc, route } = selectCurrent(state);
   const floor = loc.floors.find((f) => f.id === selectedFloorId) ?? loc.floors[0];
@@ -98,9 +99,20 @@ export const TacticalMap: React.FC = () => {
       if (p.floor === floor.id && p.id === step.targetPoiId) pts.push([p.x, p.y]);
     }
     // 不无限放大：保留周围房间，才能和游戏小地图对上位置
-    const near = fitCamera(boundsOf(pts), view, pad, whole.k * 1.9);
-    return near.k < whole.k ? whole : clampCamera(near, world, view, compact || view.h < 360 ? 22 : 56);
-  }, [floor, focused, step, onStepFloor, view, loc]);
+    const frame = (points: Pt[]) => {
+      const near = fitCamera(boundsOf(points), view, pad, whole.k * 1.9);
+      return near.k < whole.k ? whole : clampCamera(near, world, view, compact || view.h < 360 ? 22 : 56);
+    };
+    const cam = frame(pts);
+    // 实景标记落在画面外的话，把取景放宽到能看见它
+    const hidden = shotsFor(route.id, currentStepIndex).flatMap(({ at }): Pt[] => {
+      if (at?.floor !== floor.id) return [];
+      const inside =
+        Math.abs((at.x - cam.cx) * cam.k) < view.w / 2 - 24 && Math.abs((at.y - cam.cy) * cam.k) < view.h / 2 - 24;
+      return inside ? [] : [[at.x, at.y]];
+    });
+    return hidden.length > 0 ? frame([...pts, ...hidden]) : cam;
+  }, [floor, focused, step, onStepFloor, view, loc, route.id, currentStepIndex]);
 
   const [cam, setCam] = useState<Camera>(home);
   const [moved, setMoved] = useState(false);
@@ -373,6 +385,25 @@ export const TacticalMap: React.FC = () => {
   const routeSamples: Pt[] = (drawStep ? [drawStep.path] : focused ? [] : scene.steps.map(({ s }) => s.path))
     .flatMap((path) => sampleAlong(px(path), 14, 0))
     .map((s) => [s.x, s.y]);
+
+  /* 有实机截图的位置挂一个图片标记，绕着点位找一个不挡东西的角落 */
+  const photos: { id: string; caption: string; x: number; y: number }[] = [];
+  for (const shot of drawStep ? shotsFor(route.id, currentStepIndex) : []) {
+    if (shot.at?.floor !== floor.id) continue;
+    const [ax, ay] = P(shot.at.x, shot.at.y);
+    const spots = [-45, -135, 45, 135, -90, 90, 0, 180].map((deg): Pt => {
+      const a = (deg * Math.PI) / 180;
+      return [ax + Math.cos(a) * R * 2.5, ay + Math.sin(a) * R * 2.5];
+    });
+    const cost = ([x, y]: Pt) =>
+      (x < R || y < R || x > view.w - R || y > view.h - R ? 100 : 0) +
+      hard.filter((r) => x + R > r.x && x - R < r.x + r.w && y + R > r.y && y - R < r.y + r.h).length * 10 +
+      routeSamples.filter((s) => dist(s, [x, y]) < R + 5).length;
+    const [x, y] = spots.reduce((best, s) => (cost(s) < cost(best) ? s : best));
+    photos.push({ id: shot.id, caption: shot.caption, x, y });
+    hard.push(box([x, y], R));
+  }
+
   const labels = placeLabels(requests, hard, routeSamples, view);
   const styleOf = new Map(requests.map((q) => [q.id, q]));
 
@@ -628,6 +659,19 @@ export const TacticalMap: React.FC = () => {
               >
                 {n.i + 1}
               </text>
+            </g>
+          ))}
+
+          {photos.map((p) => (
+            <g
+              key={p.id}
+              transform={`translate(${p.x} ${p.y})`}
+              className="cursor-pointer"
+              onClick={() => openShot(p.id)}
+            >
+              <title>{`看实景：${p.caption}`}</title>
+              <circle r={22} fill="transparent" />
+              <PhotoMark r={R} />
             </g>
           ))}
 

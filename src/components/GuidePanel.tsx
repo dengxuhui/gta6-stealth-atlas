@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, Check, Play, RotateCcw, Square } from 'lucide-react';
+import { shotsFor } from '../data/shots';
 import { BRIEFING, selectCurrent, useAtlasStore } from '../store/useAtlasStore';
 import {
   ACTION_META,
@@ -13,6 +14,8 @@ import {
   formatClock,
   formatDuration,
   headlineRuns,
+  findsCode,
+  isUncoded,
   parseSafe,
   splitNote,
   splitSentences,
@@ -23,6 +26,7 @@ import {
   type TextRun,
 } from '../lib/text';
 import { ActionBlip } from './Blip';
+import { StepShots } from './Shots';
 
 const TONE_TEXT: Record<Tone, string> = {
   go: 'text-go',
@@ -54,6 +58,7 @@ export const GuideBar: React.FC = () => {
   const state = useAtlasStore();
   const { loc } = selectCurrent(state);
   const safe = parseSafe(loc.safeCode);
+  const forSafe = !safe?.code || loc.pois.some((p) => p.type === 'safe' && !isUncoded(p.label));
   return (
     <header className="flex h-full items-stretch bg-ink">
       <button
@@ -68,7 +73,7 @@ export const GuideBar: React.FC = () => {
       </button>
       {safe && (
         <div className="flex shrink-0 flex-col items-end justify-center px-3 lg:px-5">
-          <span className="text-xs leading-none text-mute">保险箱</span>
+          <span className="text-xs leading-none text-mute">{forSafe ? '保险箱' : '门禁密码'}</span>
           {safe.code ? (
             <span className="font-num text-2xl font-extrabold leading-none tracking-wider text-take lg:text-3xl">
               {safe.code}
@@ -118,12 +123,12 @@ const StepRail: React.FC<{ route: TacticalRoute }> = ({ route }) => {
   );
 };
 
-const SafePlate: React.FC<{ safe: SafeInfo }> = ({ safe }) => (
+const SafePlate: React.FC<{ safe: SafeInfo; found?: boolean }> = ({ safe, found }) => (
   <div className="rounded-md bg-take px-4 py-2 text-ink">
     {safe.code ? (
       <div className="flex items-center justify-between gap-3">
         <span className="text-base font-black">
-          输入密码
+          {found ? '记下密码，后面要用' : '输入密码'}
           {safe.hint && <span className="block text-sm font-bold">{safe.hint}</span>}
         </span>
         <span className="font-num text-[2.6rem] font-extrabold leading-none tracking-[0.12em] lg:text-6xl">
@@ -151,8 +156,15 @@ const StepView: React.FC<{ loc: TacticalLocation; route: TacticalRoute; index: n
   const prev = route.steps[index - 1];
   const act = ACTION_META[step.action];
   const safe = parseSafe(loc.safeCode);
-  const isSafeStep =
-    step.action === 'crack_safe' || loc.pois.find((p) => p.id === step.targetPoiId)?.type === 'safe';
+  const target = loc.pois.find((p) => p.id === step.targetPoiId);
+  // 免密箱子不提示输密码，除非这一步的文字里确实用到了它
+  const usesCode = !!safe?.code && `${step.title}${step.tip}`.includes(safe.code);
+  const needsCode =
+    target?.type === 'safe'
+      ? usesCode || !isUncoded(target.label)
+      : step.action === 'crack_safe' || (!!safe?.code && !!target?.label.includes(`输入 ${safe.code}`));
+  const foundHere = !!safe?.code && findsCode(`${step.title}|${target?.label ?? ''}`, safe.code);
+  const hasShots = shotsFor(route.id, index).length > 0;
   const kills = step.targetEnemyIds?.length ?? 0;
   const changesFloor = !!prev && prev.floor !== step.floor;
   const climb = changesFloor && floorRank(step.floor) > floorRank(prev.floor) ? '上到' : '下到';
@@ -176,11 +188,17 @@ const StepView: React.FC<{ loc: TacticalLocation; route: TacticalRoute; index: n
         )}
       </div>
 
-      <h1 className="break-clause text-[1.6rem] short:text-xl font-black leading-[1.25] text-bone lg:text-[clamp(1.8rem,4.7vh,2.6rem)]">
+      <h1
+        className={`break-clause text-[1.6rem] short:text-xl font-black leading-[1.25] text-bone ${
+          hasShots ? 'lg:text-[clamp(1.6rem,3.7vh,2.4rem)]' : 'lg:text-[clamp(1.8rem,4.7vh,2.6rem)]'
+        }`}
+      >
         <Runs runs={headlineRuns(step.title)} />
       </h1>
 
-      {isSafeStep && safe && <SafePlate safe={safe} />}
+      {needsCode && safe && <SafePlate safe={safe} found={foundHere} />}
+
+      <StepShots routeId={route.id} index={index} />
 
       <ul className="flex flex-col gap-1.5 text-base leading-normal text-bone/90 lg:gap-3 lg:text-[clamp(1.125rem,2.6vh,1.4rem)] lg:leading-relaxed">
         {splitSentences(step.tip).map((s) => (
@@ -298,7 +316,7 @@ const Briefing: React.FC<{ loc: TacticalLocation; route: TacticalRoute }> = ({ l
           <li className="text-danger">红点：守卫和监控</li>
           <li className="text-take">绿点：要拿的东西</li>
           <li className="text-leave">蓝点：撤离车船</li>
-          <li className="text-[#ff9d47]">橙色门：要开锁枪</li>
+          <li className="text-[#ff9d47]">橙色门：锁着，要工具或密码</li>
         </ul>
       </section>
 

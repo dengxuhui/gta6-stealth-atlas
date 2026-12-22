@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { SEED_LOCATIONS } from '../data/locations';
-import type { TacticalLocation, TacticalRoute } from '../types/tactical';
+import type { TacticalLocation, TacticalRoute, VideoSource } from '../types/tactical';
 
 const STORAGE_COMPLETED_KEY = 'gta6_atlas_completed_v1';
 const STORAGE_SESSION_KEY = 'gta6_atlas_session_v1';
@@ -66,6 +66,10 @@ interface AtlasState {
   completedIds: string[];
   /** 打开中的实录时间点（秒），null = 未打开 */
   videoAt: number | null;
+  /** 截图来自别的视频时，指定放哪一个；null = 当前路线的来源视频 */
+  videoSource: VideoSource | null;
+  /** 放大查看中的实机截图 */
+  shotId: string | null;
 
   selectLocation: (locationId: string) => void;
   selectRoute: (routeId: string) => void;
@@ -76,8 +80,10 @@ interface AtlasState {
   setShowAll: (showAll: boolean) => void;
   setPickerOpen: (open: boolean) => void;
   setCompleted: (locationId: string, done: boolean) => void;
-  openVideoAt: (seconds: number) => void;
+  openVideoAt: (seconds: number, source?: VideoSource) => void;
   closeVideo: () => void;
+  openShot: (id: string) => void;
+  closeShot: () => void;
 }
 
 const session = loadSession();
@@ -96,6 +102,8 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   pickerOpen: session === null,
   completedIds: loadCompletedIds(),
   videoAt: null,
+  videoSource: null,
+  shotId: null,
 
   selectLocation: (locationId) => {
     const loc = get().locations.find((l) => l.id === locationId);
@@ -115,6 +123,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
       isPlaying: false,
       showAll: false,
       videoAt: null,
+      shotId: null,
     });
   },
 
@@ -127,6 +136,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
       currentStepIndex: step,
       selectedFloorId: floorForStep(loc, route, step),
       showAll: false,
+      shotId: null,
     });
   },
 
@@ -144,6 +154,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     const { loc, route } = selectCurrent(get());
     set({
       showAll,
+      shotId: null,
       // 回到当前步骤时，楼层也要一起回来
       ...(showAll ? {} : { selectedFloorId: floorForStep(loc, route, get().currentStepIndex) }),
     });
@@ -156,8 +167,11 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     set({ completedIds: done ? [...rest, locationId] : rest });
   },
 
-  openVideoAt: (seconds) => set({ videoAt: seconds, isPlaying: false }),
+  openVideoAt: (seconds, source) =>
+    set({ videoAt: seconds, videoSource: source ?? null, shotId: null, isPlaying: false }),
   closeVideo: () => set({ videoAt: null }),
+  openShot: (id) => set({ shotId: id, videoAt: null, isPlaying: false }),
+  closeShot: () => set({ shotId: null }),
 }));
 
 type Selection = Pick<AtlasState, 'locations' | 'selectedLocationId' | 'selectedRouteId'>;

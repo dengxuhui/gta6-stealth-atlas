@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { GuideBar, GuidePanel } from './components/GuidePanel';
+import { ShotViewer } from './components/Shots';
 import { TacticalMap } from './components/TacticalMap';
 import { TargetPicker } from './components/TargetPicker';
 import { VideoDrawer } from './components/VideoDrawer';
@@ -19,6 +20,7 @@ function useKeyboard() {
       }
       if (e.key === 'Escape') {
         if (s.pickerOpen) s.setPickerOpen(false);
+        else if (s.shotId) s.closeShot();
         else s.closeVideo();
         return;
       }
@@ -75,6 +77,7 @@ export function App() {
         </div>
         <div className="relative min-h-0 min-w-0 [grid-area:map]">
           <TacticalMap />
+          <ShotViewer />
           <VideoDrawer />
         </div>
         <main className="min-h-0 min-w-0 [grid-area:panel]">
