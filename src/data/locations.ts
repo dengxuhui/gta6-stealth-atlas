@@ -9,6 +9,8 @@ import { PTT_HIDEOUTS } from './hideouts/ptt';
 import { SAN4SAN_HIDEOUTS } from './hideouts/san4san';
 import { INDEPENDENT_PART1_HIDEOUTS } from './hideouts/independent1';
 import { INDEPENDENT_PART2_HIDEOUTS } from './hideouts/independent2';
+import { PAYDAY_LOAN_LOCATIONS } from './robberies/paydayLoans';
+import { MAJOR_BANK_LOCATIONS } from './robberies/majorBanks';
 
 export const SEED_LOCATIONS: TacticalLocation[] = [
   ...KOLT_HIDEOUTS,
@@ -21,4 +23,6 @@ export const SEED_LOCATIONS: TacticalLocation[] = [
   ...SAN4SAN_HIDEOUTS,
   ...INDEPENDENT_PART1_HIDEOUTS,
   ...INDEPENDENT_PART2_HIDEOUTS,
+  ...PAYDAY_LOAN_LOCATIONS,
+  ...MAJOR_BANK_LOCATIONS,
 ];

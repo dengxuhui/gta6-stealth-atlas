@@ -237,32 +237,38 @@ def search_youtube(queries: list[str], limit: int = 10) -> list[dict[str, Any]]:
                             }
                         )
             except Exception as exc:
-                print(f"[youtube] API ERROR query={q!r}: {exc}", file=sys.stderr)
-        elif shutil.which("yt-dlp"):
-            proc = subprocess.run(
-                ["yt-dlp", f"ytsearch{limit}:{q}", "--dump-json", "--flat-playlist", "--no-warnings"],
-                capture_output=True,
-                text=True,
-                check=False,
+                print(f"[youtube] API ERROR query={q!r}: {exc} -> falling back to yt-dlp ytsearch", file=sys.stderr)
+        if not results:
+            ytdlp_search_cmd = (
+                ["uvx", "yt-dlp", f"ytsearch{limit}:{q}", "--dump-json", "--flat-playlist", "--no-warnings"]
+                if shutil.which("uvx")
+                else (["yt-dlp", f"ytsearch{limit}:{q}", "--dump-json", "--flat-playlist", "--no-warnings"] if shutil.which("yt-dlp") else [])
             )
-            for line in proc.stdout.splitlines():
-                if not line.strip():
-                    continue
-                try:
-                    item = json.loads(line)
-                    results.append(
-                        {
-                            "video_id": item.get("id"),
-                            "title": item.get("title", ""),
-                            "author": item.get("channel") or item.get("uploader") or "",
-                            "play": int(item.get("view_count") or 0),
-                            "likes": 0,
-                            "duration_sec": int(item.get("duration") or 0),
-                            "description": item.get("description") or "",
-                        }
-                    )
-                except json.JSONDecodeError:
-                    continue
+            if ytdlp_search_cmd:
+                proc = subprocess.run(
+                    ytdlp_search_cmd,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                for line in proc.stdout.splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        item = json.loads(line)
+                        results.append(
+                            {
+                                "video_id": item.get("id"),
+                                "title": item.get("title", ""),
+                                "author": item.get("channel") or item.get("uploader") or "",
+                                "play": int(item.get("view_count") or 0),
+                                "likes": 0,
+                                "duration_sec": int(item.get("duration") or 0),
+                                "description": item.get("description") or "",
+                            }
+                        )
+                    except json.JSONDecodeError:
+                        continue
 
         for item in results:
             vid = item.get("video_id")

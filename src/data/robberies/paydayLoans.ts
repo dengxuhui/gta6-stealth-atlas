@@ -1,0 +1,1300 @@
+import type { TacticalLocation } from '../../types/tactical';
+
+export const PAYDAY_LOAN_LOCATIONS: TacticalLocation[] = [
+  // =========================================================================
+  // 1. Payday Loans Store – Little Cuba (小古巴发薪日贷款店) — 1:1 from aKew2waNaXo
+  // =========================================================================
+  {
+    id: 'pl-little-cuba',
+    name: { zh: '小古巴发薪日贷款店', en: 'Payday Loans Store – Little Cuba' },
+    category: 'payday_loan',
+    faction: '商业金融机构（发薪日贷款）',
+    region: 'Little Cuba（小古巴 · 罪恶城）',
+    difficulty: 3,
+    rewards: [
+      '后场办公室保险柜（约 $1,800 现金）',
+      '1F 柜台防弹隔间标记钞票（约 $8,160+，总计 $9,960~$25,000）',
+      '高架桥下后巷卷帘门极速撤离通道',
+    ],
+    summary:
+      '按 NoobBlox（aKew2waNaXo）实录 1:1 复原：双层结构（低层后巷卷帘门储藏/办公室 + 1F 临街营业大厅）。潜入前务必携带染料包干扰器；从高架桥下后巷撬开卷帘门，先打掉储藏室顶角监控并搜刮办公室现金，再上楼关闭走廊警报盒，最后突入柜台隔间制服 2 名柜员扫空标记钞票，原路退回后巷驾车逃离。',
+    floors: [
+      {
+        id: 'b1',
+        label: 'B1 后巷卷帘门 · 储藏室与经理办公室',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'lc-alley', label: '北侧高架桥下后巷（接应车辆停放点）', x: 60, y: 55, w: 980, h: 120, kind: 'road' },
+          { id: 'lc-storage', label: '后场储藏室（高墙监控摄像头）', x: 180, y: 175, w: 360, h: 310, kind: 'restricted' },
+          { id: 'lc-office', label: '经理办公室（现金柜 +$1,800）', x: 540, y: 175, w: 280, h: 220, kind: 'restricted' },
+          { id: 'lc-stairwell', label: '通往 1F 营业厅楼梯间', x: 540, y: 395, w: 280, h: 165, kind: 'indoor' },
+        ],
+        walls: [
+          [180, 175, 820, 175],
+          [820, 175, 820, 560],
+          [540, 560, 820, 560],
+          [180, 485, 540, 485],
+          [180, 175, 180, 485],
+          [540, 175, 540, 560],
+          [540, 395, 820, 395],
+        ],
+        doors: [
+          { x1: 280, y1: 175, x2: 360, y2: 175, locked: true }, // Rear roll-up shutter
+          { x1: 540, y1: 255, x2: 540, y2: 300 }, // Storage to Office
+          { x1: 540, y1: 420, x2: 540, y2: 465 }, // Storage to Stairwell
+        ],
+        obstacles: [
+          { id: 'lc-car', x: 250, y: 80, w: 120, h: 58, kind: 'vehicle', label: '接应跑车（高架下）' },
+          { id: 'lc-rack1', x: 210, y: 310, w: 95, h: 135, kind: 'container', label: '储藏货架' },
+          { id: 'lc-desk', x: 640, y: 205, w: 145, h: 65, kind: 'table', label: '办公桌与电脑' },
+          { id: 'lc-cab', x: 745, y: 295, w: 50, h: 75, kind: 'cover', label: '文件铁柜（现金）' },
+        ],
+      },
+      {
+        id: '1f',
+        label: '1F 临街营业大厅 · 防弹柜台隔间与警报走廊',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'lc-1f-hall', label: '北侧员工走廊（墙挂警报控制盒）', x: 180, y: 95, w: 640, h: 125, kind: 'restricted' },
+          { id: 'lc-1f-booth', label: '西侧防弹玻璃柜台隔间（标记钞票）', x: 180, y: 220, w: 285, h: 270, kind: 'restricted' },
+          { id: 'lc-1f-lobby', label: '东侧临街客户大厅（ATM 与正门）', x: 465, y: 220, w: 355, h: 270, kind: 'indoor' },
+          { id: 'lc-1f-street', label: '南侧小古巴主街（切勿从此强突）', x: 80, y: 490, w: 940, h: 135, kind: 'road' },
+        ],
+        walls: [
+          [180, 95, 820, 95],
+          [820, 95, 820, 490],
+          [180, 490, 820, 490],
+          [180, 95, 180, 490],
+          [180, 220, 820, 220],
+          [465, 220, 465, 490],
+        ],
+        doors: [
+          { x1: 685, y1: 95, x2: 735, y2: 95 }, // Stairwell arrival from B1
+          { x1: 310, y1: 220, x2: 360, y2: 220 }, // Hallway to Teller Booth
+          { x1: 545, y1: 220, x2: 595, y2: 220 }, // Hallway to Lobby
+          { x1: 635, y1: 490, x2: 705, y2: 490 }, // Front glass entrance
+        ],
+        obstacles: [
+          { id: 'lc-counter-v', x: 415, y: 255, w: 46, h: 215, kind: 'cover', label: '防弹柜台（标记钞票）' },
+          { id: 'lc-counter-h', x: 215, y: 415, w: 195, h: 48, kind: 'table', label: '侧窗电脑柜台' },
+          { id: 'lc-copier', x: 205, y: 250, w: 65, h: 55, kind: 'container', label: '复印机' },
+          { id: 'lc-atm', x: 750, y: 310, w: 50, h: 55, kind: 'cover', label: '大厅 ATM' },
+        ],
+      },
+    ],
+    pois: [
+      { id: 'lc-shutter', floor: 'b1', type: 'entry_lockpick', x: 320, y: 175, label: '后巷卷帘门入口' },
+      { id: 'lc-cam', floor: 'b1', type: 'camera', x: 485, y: 205, label: '储藏室顶角监控', note: '进门先用消音手枪打掉' },
+      { id: 'lc-safe', floor: 'b1', type: 'safe', x: 765, y: 330, label: '办公室现金柜 (+$1,800)' },
+      { id: 'lc-stairs-up', floor: 'b1', type: 'stairs', x: 710, y: 485, label: '上楼通往 1F 走廊' },
+      { id: 'lc-stairs-down', floor: '1f', type: 'stairs', x: 710, y: 125, label: '下楼返回后巷' },
+      { id: 'lc-alarm', floor: '1f', type: 'security_panel', x: 610, y: 145, label: '墙挂警报盒 (DISABLE)', note: '进厅前务必按交互关闭' },
+      { id: 'lc-marked-bills', floor: '1f', type: 'loot_valuable', x: 375, y: 360, label: '柜台标记钞票（约 $8,160+）' },
+      { id: 'lc-car-ext', floor: 'b1', type: 'vehicle_extract', x: 310, y: 110, label: '高架下后巷接应车' },
+    ],
+    enemies: [
+      { id: 'lc-clerk1', label: '金发女柜员 #1', floor: '1f', x: 345, y: 310, facingDeg: 0, fovDeg: 75, fovRadius: 125, role: 'guard' },
+      { id: 'lc-clerk2', label: '红衣男柜员 #2', floor: '1f', x: 340, y: 395, facingDeg: 35, fovDeg: 75, fovRadius: 125, hasRadio: true, role: 'guard' },
+    ],
+    routes: [
+      {
+        id: 'lc-back-shutter-stealth',
+        title: '后巷卷帘门潜入 + 断警报扫柜台（实录 1:1 复原）',
+        style: 'silenced_precision',
+        difficulty: 2,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '消音武器', '面罩', '开锁工具'],
+        estimatedTimeSec: 173,
+        summary:
+          'NoobBlox（aKew2waNaXo）实录全流程：高架桥下后巷撬卷帘门 → 消音打监控搜办公室 $1,800 → 上楼关闭走廊警报盒 → 突入柜台制服 2 名柜员扫空标记钞票（总计 $9,960+）→ 原路下楼驾车沿小巷脱身。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'aKew2waNaXo',
+          author: 'NoobBlox',
+          title: 'How To Rob LITTLE CUBA Payday Loans 100% STEALTH In GTA 6!',
+          url: 'https://www.youtube.com/watch?v=aKew2waNaXo',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: 'b1',
+            action: 'entry',
+            title: '高架下后巷泊车，撬开卷帘门并打掉储藏室监控',
+            tip: '把接应车停在北侧高架桥下后巷（车头朝向出口），拉起卷帘门进入储藏室后立刻用消音手枪点掉右上角天花板监控摄像头。',
+            path: [[310, 110], [320, 175], [380, 260], [450, 240]],
+            targetPoiId: 'lc-cam',
+            videoTimeSec: 18,
+          },
+          {
+            step: 2,
+            floor: 'b1',
+            action: 'crack_safe',
+            title: '搜刮经理办公室文件铁柜（+$1,800）并戴上面罩上楼',
+            tip: '推门进入东侧经理办公室，撬开办公桌右侧的现金铁柜拿走 $1,800；退出办公室后在楼梯间戴上面罩并切出主武器上至 1F。',
+            path: [[450, 240], [540, 278], [720, 330], [540, 278], [490, 440], [540, 442], [710, 485]],
+            targetPoiId: 'lc-safe',
+            videoTimeSec: 48,
+          },
+          {
+            step: 3,
+            floor: '1f',
+            action: 'disable_security',
+            title: '关闭 1F 员工走廊墙挂警报盒',
+            tip: '上楼到达 1F 员工走廊后先别急着进大厅，在楼梯口左侧墙壁找到灰色警报盒（DISABLE），互动切断警报防止柜员触发静默报警。',
+            path: [[710, 125], [610, 145]],
+            targetPoiId: 'lc-alarm',
+            videoTimeSec: 90,
+          },
+          {
+            step: 4,
+            floor: '1f',
+            action: 'loot',
+            title: '突入防弹柜台隔间制服 2 名柜员，扫空全部标记钞票',
+            tip: '从员工门进入西侧柜台内部，举枪威慑或击倒金发女柜员与红衣男柜员，沿绿光高亮柜台依次拿空所有标记钞票（现金涨至 $9,960+）。',
+            path: [[610, 145], [335, 165], [335, 220], [345, 310], [375, 360], [340, 395], [275, 395]],
+            targetEnemyIds: ['lc-clerk1', 'lc-clerk2'],
+            targetPoiId: 'lc-marked-bills',
+            videoTimeSec: 108,
+          },
+          {
+            step: 5,
+            floor: 'b1',
+            action: 'extract',
+            title: '原路退回楼梯下至后巷，钻入小巷车库无星脱身',
+            tip: '拿完钞票立刻原路退回员工走廊并下楼，出后巷卷帘门上车沿高架桥下小巷疾驰，拐入 Caribbean Cuisine 旁半封闭车库即可快速消星。',
+            path: [[710, 485], [540, 442], [440, 330], [320, 175], [310, 110]],
+            targetPoiId: 'lc-car-ext',
+            videoTimeSec: 150,
+          },
+        ],
+      },
+      {
+        id: 'lc-simdex-clean-no-alarm',
+        title: '纯非致命零警报极速流（实录验证）',
+        style: 'melee_ghost',
+        difficulty: 2,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '徒手近战', '开锁工具'],
+        estimatedTimeSec: 128,
+        summary:
+          'SimDEX（2Erm3TJAfXQ）2 分钟极速方案：同样从后巷卷帘门入内，先断警报再近战放倒柜台员工，零开火不惊动街面路人，实现零警车追击。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: '2Erm3TJAfXQ',
+          author: 'SimDEX',
+          title: 'HOW TO ROB PAYDAY LOANS STORE LITTLE CUBA (SAFE, NO ALARM & POLICE) in GTA 6',
+          url: 'https://www.youtube.com/watch?v=2Erm3TJAfXQ',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: 'b1',
+            action: 'entry',
+            title: '后巷卷帘门静步潜入，先搜办公室再上楼',
+            tip: '避开储藏室监控视野或消音破坏，搜完办公室现金后直接上 1F 走廊。',
+            path: [[310, 110], [320, 175], [540, 278], [720, 330], [540, 442], [710, 485]],
+            targetPoiId: 'lc-safe',
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'melee_kill',
+            title: '关闭走廊警报盒后近战制服 2 名柜员扫空现金',
+            tip: '断掉警报盒后迅速从后门切入柜台，非致命近战击倒 2 名柜员，扫完标记钞票原路退回后巷撤离。',
+            path: [[710, 125], [610, 145], [335, 220], [345, 310], [375, 360], [335, 220], [710, 125]],
+            targetEnemyIds: ['lc-clerk1', 'lc-clerk2'],
+            targetPoiId: 'lc-marked-bills',
+          },
+        ],
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 2. Cash Flow (现金流贷款店) — 1:1 Reconstructed from nz9jQmCEQh4
+  // =========================================================================
+  {
+    id: 'pl-cash-flow',
+    name: { zh: '现金流贷款店', en: 'Cash Flow' },
+    category: 'payday_loan',
+    faction: '商业金融机构（发薪日贷款）',
+    region: 'Port Gellhorn（格尔霍恩港 · 凯利县）',
+    difficulty: 2,
+    rewards: [
+      '经理室保险柜（约 $900+ 现金）',
+      '防弹柜台标记钞票（$2,000~$18,000，实录速抢 $2,160+）',
+      'Crossroad Park Mall 后方土路零追击脱身线',
+    ],
+    summary:
+      '按 OnlyLui（nz9jQmCEQh4）实录 1:1 复原：位于格尔霍恩港 Crossroad Park Mall 商业街。后门茶水间通往核心区的内门需爆破（易触发高噪音），100% 干净路线为直接绕到临街正门，先放倒大厅右侧 1 名保安并撬开 Staff Only 员工门，扫空经理室保险柜与全部柜台标记钞票后，沿商业街侧巷钻入 Kindly Way 土路无追击脱身。',
+    floors: [
+      {
+        id: '1f',
+        label: '1F 商业街门店 · 前厅、防弹柜台与后场茶水间',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'cf-rear-alley', label: '北侧商业街后巷（后门与 Kindly Way 土路）', x: 60, y: 50, w: 980, h: 110, kind: 'road' },
+          { id: 'cf-breakroom', label: '后场储藏与茶水间（红地板 · 爆破内门）', x: 200, y: 160, w: 680, h: 125, kind: 'restricted' },
+          { id: 'cf-booth', label: '西侧防弹柜台隔间（标记钞票）', x: 200, y: 285, w: 320, h: 155, kind: 'restricted' },
+          { id: 'cf-office', label: '东侧经理室（保险柜与办公桌）', x: 520, y: 285, w: 360, h: 155, kind: 'restricted' },
+          { id: 'cf-lobby', label: '南侧客户前厅（1 名保安 + Staff Only 门）', x: 200, y: 440, w: 680, h: 120, kind: 'indoor' },
+          { id: 'cf-mall-lot', label: 'Crossroad Park Mall 商业街停车场', x: 60, y: 560, w: 980, h: 100, kind: 'road' },
+        ],
+        walls: [
+          [200, 160, 880, 160],
+          [880, 160, 880, 560],
+          [200, 560, 880, 560],
+          [200, 160, 200, 560],
+          [200, 285, 880, 285],
+          [520, 285, 520, 440],
+          [200, 440, 880, 440],
+        ],
+        doors: [
+          { x1: 420, y1: 160, x2: 475, y2: 160, locked: true }, // Rear alley door to breakroom
+          { x1: 680, y1: 285, x2: 735, y2: 285, locked: true }, // Reinforced explosive door
+          { x1: 520, y1: 340, x2: 520, y2: 390 }, // Office to Teller booth
+          { x1: 720, y1: 440, x2: 775, y2: 440, locked: true }, // Staff Only door from lobby
+          { x1: 430, y1: 560, x2: 500, y2: 560 }, // Front main entrance
+        ],
+        obstacles: [
+          { id: 'cf-kitchen', x: 230, y: 185, w: 165, h: 48, kind: 'table', label: '茶水台与冰箱' },
+          { id: 'cf-btable', x: 560, y: 205, w: 90, h: 52, kind: 'table', label: '员工餐桌' },
+          { id: 'cf-counter', x: 230, y: 392, w: 265, h: 42, kind: 'cover', label: '防弹柜台（标记钞票）' },
+          { id: 'cf-desk', x: 620, y: 325, w: 150, h: 58, kind: 'table', label: '经理办公桌' },
+          { id: 'cf-stanchion', x: 350, y: 490, w: 110, h: 20, kind: 'cover', label: '排队护栏' },
+        ],
+      },
+    ],
+    pois: [
+      { id: 'cf-rear-door', floor: '1f', type: 'entry_lockpick', x: 448, y: 160, label: '后门（通往茶水间）' },
+      { id: 'cf-front-door', floor: '1f', type: 'entry', x: 465, y: 560, label: '商业街正门入口' },
+      { id: 'cf-staff-door', floor: '1f', type: 'entry_lockpick', x: 748, y: 440, label: 'Staff Only 员工门（撬锁）' },
+      { id: 'cf-safe', floor: '1f', type: 'safe', x: 830, y: 345, label: '经理室保险柜 (+$900)' },
+      { id: 'cf-bills', floor: '1f', type: 'loot_valuable', x: 355, y: 360, label: '柜台标记钞票（绿色高亮）' },
+      { id: 'cf-escape-road', floor: '1f', type: 'vehicle_extract', x: 960, y: 105, label: 'Kindly Way 后方土路撤离点' },
+    ],
+    enemies: [
+      { id: 'cf-break-staff', label: '后场茶水间员工', floor: '1f', x: 605, y: 225, facingDeg: 270, fovDeg: 65, fovRadius: 100, role: 'guard' },
+      { id: 'cf-guard', label: '前厅武装保安', floor: '1f', x: 765, y: 495, facingDeg: 180, fovDeg: 75, fovRadius: 135, hasRadio: true, role: 'guard' },
+      { id: 'cf-teller', label: '柜台女职员', floor: '1f', x: 385, y: 340, facingDeg: 90, fovDeg: 75, fovRadius: 120, role: 'guard' },
+    ],
+    routes: [
+      {
+        id: 'cf-clean-front-staff-pick',
+        title: '前门放倒保安 + 撬员工门零追击流（实录 1:1 复原）',
+        style: 'melee_ghost',
+        difficulty: 2,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '开锁工具', '墨镜/面罩'],
+        estimatedTimeSec: 165,
+        summary:
+          'OnlyLui（nz9jQmCEQh4）实录全流程：绕开需爆破的后场加固门，从正门进入迅速制服前厅保安 → 撬开 Staff Only 门拿经理室保险柜（+$900）→ 扫空柜台标记钞票 → 沿商业街侧巷钻入 Kindly Way 土路甩脱 2 星零追击。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'nz9jQmCEQh4',
+          author: 'OnlyLui',
+          title: 'GTA 6 Cash Flow Robbery: The 100% Clean Method',
+          url: 'https://www.youtube.com/watch?v=nz9jQmCEQh4',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'entry',
+            title: '戴上伪装绕至 Crossroad Park Mall 正门，先观察前厅保安',
+            tip: '后门茶水间通往经理室的内门需要放置炸药；若不想制造爆炸声，直接沿商业街外侧绕到南侧正门，确认仅有 1 名保安站在右侧 Staff Only 门旁。',
+            path: [[930, 595], [465, 595], [465, 560], [540, 505]],
+            targetPoiId: 'cf-front-door',
+            videoTimeSec: 72,
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'melee_kill',
+            title: '近战放倒前厅保安，立刻撬开 Staff Only 员工门',
+            tip: '贴近保安迅速近战击倒（避免开火引来街面警车），紧接着撬开身后的 Staff Only 木门直入经理办公区。',
+            path: [[540, 505], [755, 495], [748, 440]],
+            targetEnemyIds: ['cf-guard'],
+            targetPoiId: 'cf-staff-door',
+            videoTimeSec: 84,
+          },
+          {
+            step: 3,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '威慑经理室职员，破开办公区保险柜（+$900）',
+            tip: '进门先威慑室内职员防止其按警报，随后打开东侧壁柜保险箱拿走首笔 $900 现金。',
+            path: [[748, 440], [748, 365], [830, 345]],
+            targetPoiId: 'cf-safe',
+            videoTimeSec: 96,
+          },
+          {
+            step: 4,
+            floor: '1f',
+            action: 'loot',
+            title: '穿门进入防弹柜台内部，扫空全部标记钞票',
+            tip: '通过经理室西侧内门进入防弹玻璃后方，控制柜员后依次收光绿色高亮钞票堆（+$180/+$360 连收）。',
+            path: [[830, 345], [520, 365], [385, 340], [355, 360], [260, 360]],
+            targetEnemyIds: ['cf-teller'],
+            targetPoiId: 'cf-bills',
+            videoTimeSec: 112,
+          },
+          {
+            step: 5,
+            floor: '1f',
+            action: 'extract',
+            title: '从正门闪出右转侧巷，直插 Kindly Way 土路零追击消星',
+            tip: '即使弹出 2 星通缉，立刻出正门沿商业街东侧贴墙跑向后方 Kindly Way 土路与民宅草地，警车不会进入该路线，轻松消星保留 100% 现金。',
+            path: [[355, 360], [520, 365], [748, 440], [465, 560], [930, 585], [960, 105]],
+            targetPoiId: 'cf-escape-road',
+            videoTimeSec: 138,
+          },
+        ],
+      },
+      {
+        id: 'cf-backroom-breach',
+        title: '后门茶水间爆破突入全掠夺流（实录验证）',
+        style: 'loud_speedrun',
+        difficulty: 3,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '定向炸药', '开锁工具'],
+        estimatedTimeSec: 210,
+        summary:
+          'THE ACTION DOJO（OM03PnCTH_0）思路：从北侧后巷撬锁进茶水间，制服后场员工后直接炸开加固内门直切经理室与柜台，适合追求全房间搜刮的玩家。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'OM03PnCTH_0',
+          author: 'GTA 6 | THE ACTION DOJO',
+          title: 'GTA 6 - Cash Flow Loans Robbery (Port Gellhorn Payday Loan Hold-Up) [1080p60 No Commentary]',
+          url: 'https://www.youtube.com/watch?v=OM03PnCTH_0',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'entry',
+            title: '后巷撬门进茶水间，放倒员工并爆破加固内门',
+            tip: '撬开北侧后门制服茶水间员工，在东侧加固门安放炸药后退至冰箱后引爆，直接破入经理室。',
+            path: [[448, 105], [448, 160], [605, 225], [708, 285]],
+            targetEnemyIds: ['cf-break-staff'],
+            targetPoiId: 'cf-rear-door',
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'loot',
+            title: '速扫经理室保险柜与柜台钞票，原路后巷撤离',
+            tip: '爆炸会提前惊动外部，务必在 30 秒内扫完保险柜与柜台标记钞票，从北侧后门撤往 Kindly Way。',
+            path: [[708, 285], [830, 345], [520, 365], [355, 360], [708, 285], [448, 160], [960, 105]],
+            targetEnemyIds: ['cf-teller'],
+            targetPoiId: 'cf-bills',
+          },
+        ],
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 3. Payday Loans Store – Rockridge (罗克里奇发薪日贷款店) — 1:1 from LFkchJZ0B2Q
+  // =========================================================================
+  {
+    id: 'pl-rockridge',
+    name: { zh: '罗克里奇发薪日贷款店', en: "Payday Loans Store – Rockridge (Yasmani's)" },
+    category: 'payday_loan',
+    faction: '商业金融机构（发薪日贷款）',
+    region: 'Rockridge（罗克里奇 · 罪恶城）',
+    difficulty: 3,
+    rewards: [
+      '后场办公室落地保险箱（高达 $13,500 标记钞票）',
+      '前厅防弹柜台标记钞票（约 $3,960，单次总计 $17,460+）',
+      '办公室安保电脑（可删除监控录像实现零星脱身）',
+    ],
+    summary:
+      '按 NoobBlox（LFkchJZ0B2Q）实录 1:1 复原：位于罗克里奇 Delfin Mall 商业街（紧邻 Maste Insurance，又称 Yasmani 发薪日贷款）。后巷桃色外墙后门可直接潜入，先放倒茶水间员工并撬开后场落地保险箱怒赚 $13,500，顺手在办公室电脑删除监控录像；随后炸开内侧加固门制服前厅保安扫空柜台（总计 $17,460），回后巷上车驶出商场零通缉。',
+    floors: [
+      {
+        id: '1f',
+        label: '1F Delfin Mall 商业街门店 · 后巷、办公室与柜台大厅',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'rr-alley', label: '北侧 Delfin Mall 后巷（桃色外墙 · 接应车位）', x: 60, y: 50, w: 980, h: 115, kind: 'road' },
+          { id: 'rr-breakroom', label: '西北后场茶水通道（1 名白衣员工）', x: 180, y: 165, w: 320, h: 165, kind: 'restricted' },
+          { id: 'rr-office', label: '东北经理办公室（$13,500 保险箱 + 监控电脑）', x: 500, y: 165, w: 360, h: 165, kind: 'restricted' },
+          { id: 'rr-booth', label: '西侧防弹柜台隔间（标记钞票）', x: 180, y: 330, w: 390, h: 215, kind: 'restricted' },
+          { id: 'rr-lobby', label: '东侧临街客户大厅（1 名保安 + 玻璃正门）', x: 570, y: 330, w: 290, h: 215, kind: 'indoor' },
+          { id: 'rr-front-lot', label: '南侧 Delfin Mall 停车场（Maste Insurance 旁）', x: 60, y: 545, w: 980, h: 115, kind: 'road' },
+        ],
+        walls: [
+          [180, 165, 860, 165],
+          [860, 165, 860, 545],
+          [180, 545, 860, 545],
+          [180, 165, 180, 545],
+          [500, 165, 500, 330],
+          [180, 330, 860, 330],
+          [570, 330, 570, 545],
+        ],
+        doors: [
+          { x1: 310, y1: 165, x2: 365, y2: 165 }, // Rear peach-wall alley door
+          { x1: 500, y1: 225, x2: 500, y2: 270 }, // Breakroom to Office
+          { x1: 525, y1: 330, x2: 565, y2: 330, locked: true }, // Reinforced explosive door to booth
+          { x1: 690, y1: 545, x2: 760, y2: 545 }, // Front glass entrance
+        ],
+        obstacles: [
+          { id: 'rr-car', x: 255, y: 78, w: 120, h: 58, kind: 'vehicle', label: '接应车（后巷门外）' },
+          { id: 'rr-cabinets', x: 205, y: 200, w: 70, h: 110, kind: 'cover', label: '茶水橱柜' },
+          { id: 'rr-files', x: 695, y: 185, w: 140, h: 42, kind: 'container', label: '档案铁柜群' },
+          { id: 'rr-desk', x: 715, y: 265, w: 120, h: 48, kind: 'table', label: '安保电脑桌' },
+          { id: 'rr-counter', x: 522, y: 375, w: 44, h: 145, kind: 'cover', label: '防弹柜台（标记钞票）' },
+          { id: 'rr-moneyshift', x: 220, y: 390, w: 155, h: 55, kind: 'table', label: 'MoneyShift 汇款台' },
+        ],
+      },
+    ],
+    pois: [
+      { id: 'rr-rear-door', floor: '1f', type: 'entry', x: 338, y: 165, label: '桃色外墙后门入口' },
+      { id: 'rr-safe', floor: '1f', type: 'safe', x: 645, y: 205, label: '落地保险箱 (+$13,500)' },
+      { id: 'rr-cctv', floor: '1f', type: 'security_panel', x: 775, y: 285, label: '监控电脑（删除录像）', note: '开完保险箱务必顺手删除录像' },
+      { id: 'rr-breach-door', floor: '1f', type: 'entry_lockpick', x: 545, y: 330, label: '内侧加固门（可定向爆破）' },
+      { id: 'rr-bills', floor: '1f', type: 'loot_valuable', x: 465, y: 445, label: '柜台标记钞票（约 $3,960）' },
+      { id: 'rr-car-ext', floor: '1f', type: 'vehicle_extract', x: 315, y: 108, label: '后巷接应车' },
+    ],
+    enemies: [
+      { id: 'rr-staff', label: '后场白衣员工', floor: '1f', x: 340, y: 255, facingDeg: 180, fovDeg: 70, fovRadius: 110, role: 'guard' },
+      { id: 'rr-guard', label: '前厅武装保安', floor: '1f', x: 685, y: 440, facingDeg: 270, fovDeg: 75, fovRadius: 135, hasRadio: true, role: 'guard' },
+      { id: 'rr-teller', label: '柜台职员', floor: '1f', x: 445, y: 425, facingDeg: 0, fovDeg: 75, fovRadius: 120, role: 'guard' },
+    ],
+    routes: [
+      {
+        id: 'rr-rear-safe-breach-clean',
+        title: '后门潜入开 $13,500 保险箱 + 删录像爆破流（实录 1:1 复原）',
+        style: 'silenced_precision',
+        difficulty: 2,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '定向炸药', '消音步枪/手枪', '面罩'],
+        estimatedTimeSec: 154,
+        summary:
+          'NoobBlox（LFkchJZ0B2Q）实录全流程：后巷泊车直入后门放倒白衣员工 → 破开 $13,500 保险箱并删除监控录像 → 炸开内侧加固门制服保安扫空柜台（总额 $17,460）→ 摘面罩回后巷驾车大摇大摆驶出 Delfin Mall。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'LFkchJZ0B2Q',
+          author: 'NoobBlox',
+          title: "How To Rob ROCKRIDGE Payday Loans 100% STEALTH In GTA 6! (Yasmani's Payday Loans)",
+          url: 'https://www.youtube.com/watch?v=LFkchJZ0B2Q',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'melee_kill',
+            title: '后巷桃色外墙后门入内，放倒茶水间白衣员工',
+            tip: '把车停在 Delfin Mall 后巷门外，戴上面罩从桃色外墙后门潜入，进门立刻制服橱柜旁的白衣员工防止其呼救。',
+            path: [[315, 108], [338, 165], [340, 255]],
+            targetEnemyIds: ['rr-staff'],
+            targetPoiId: 'rr-rear-door',
+            videoTimeSec: 18,
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '破开办公室落地保险箱，直接入账 $13,500 标记钞票',
+            tip: '进入东侧经理办公室，撬开档案柜旁的灰色落地保险箱，直接拿到全店最大头 $13,500 标记钞票。',
+            path: [[340, 255], [500, 248], [645, 205]],
+            targetPoiId: 'rr-safe',
+            videoTimeSec: 42,
+          },
+          {
+            step: 3,
+            floor: '1f',
+            action: 'disable_security',
+            title: '操作办公室安保电脑，彻底清除监控录像',
+            tip: '转身到办公桌电脑前交互删除监控录像，可大幅降低后续撤离时的通缉风险。',
+            path: [[645, 205], [775, 285]],
+            targetPoiId: 'rr-cctv',
+            videoTimeSec: 60,
+          },
+          {
+            step: 4,
+            floor: '1f',
+            action: 'silenced_kill',
+            title: '定向炸开内侧加固门，迅速控制前厅保安与柜员',
+            tip: '在通往柜台的加固门安放炸药后退至档案柜后引爆，烟雾中优先瞄准威慑或击倒前厅保安与柜台职员。',
+            path: [[775, 285], [545, 285], [545, 330], [445, 425]],
+            targetEnemyIds: ['rr-guard', 'rr-teller'],
+            targetPoiId: 'rr-breach-door',
+            videoTimeSec: 78,
+          },
+          {
+            step: 5,
+            floor: '1f',
+            action: 'extract',
+            title: '扫空柜台标记钞票（总计 $17,460），摘面罩后巷上车撤离',
+            tip: '收完防弹柜台与 MoneyShift 桌上的标记钞票后，在室内摘掉面罩，沿后门上车绕出 Delfin Mall 正门停车场即可零星脱身。',
+            path: [[445, 425], [465, 445], [545, 330], [500, 248], [338, 165], [315, 108]],
+            targetPoiId: 'rr-car-ext',
+            videoTimeSec: 114,
+          },
+        ],
+      },
+      {
+        id: 'rr-wowquests-safe-only-ghost',
+        title: '纯潜行免爆破速拿大保险箱流（实录验证）',
+        style: 'melee_ghost',
+        difficulty: 1,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '面罩'],
+        estimatedTimeSec: 167,
+        summary:
+          'WoW Quests（Ih96Y4SJLv8）稳健方案：不使用炸药，仅从后门潜入拿走 $13,500 大保险箱并删录像，若想补拿柜台再绕前门压制，全程零爆炸噪音。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'Ih96Y4SJLv8',
+          author: 'WoW Quests',
+          title: 'GTA 6 - Payday Loans Store Rockridge',
+          url: 'https://www.youtube.com/watch?v=Ih96Y4SJLv8',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '后门静步放倒白衣员工，无声拿走 $13,500 保险箱与删录像',
+            tip: '后场已占全店 77% 以上收益；撬完保险箱、删完监控录像后不碰爆破门直接退回后巷，即可实现零风险高收益速刷。',
+            path: [[315, 108], [338, 165], [340, 255], [500, 248], [645, 205], [775, 285], [500, 248], [338, 165], [315, 108]],
+            targetEnemyIds: ['rr-staff'],
+            targetPoiId: 'rr-safe',
+          },
+        ],
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 4. Payday Loans Store – Southside (南区发薪日贷款店) — 1:1 from 5MrpaIqgJtA
+  // =========================================================================
+  {
+    id: 'pl-southside',
+    name: { zh: '南区发薪日贷款店', en: 'Payday Loans Store – Southside' },
+    category: 'payday_loan',
+    faction: '商业金融机构（发薪日贷款）',
+    region: 'Southside（南区 · 罪恶城）',
+    difficulty: 3,
+    rewards: [
+      '后场办公室壁柜保险箱（高达 $11,700 标记钞票）',
+      '前厅三窗防弹柜台标记钞票（约 $3,960，单次合计 $15,660）',
+      '翻越粉色围墙 + 东侧民宅草地零警车脱身线',
+    ],
+    summary:
+      '按 GPSOLVED（5MrpaIqgJtA）实录 1:1 复原：位于 Southside Plaza 商业街（纹身店旁），单次收益 $5,000~$25,000（实录 +$15,660）。后院被粉色高墙封闭，最巧逃课法是将车停在侧巷粉色墙根，踩车顶翻墙入后院撬锁进后场，破开 $11,700 保险箱；不炸内门而是绕到正门隔着防弹玻璃威慑 2 名紫衣柜员递出全部标记钞票，最后直奔东侧民宅草地摘面罩零追击脱身。',
+    floors: [
+      {
+        id: '1f',
+        label: '1F Southside Plaza 门店 · 粉色围墙后院、后场与三窗大厅',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'ss-side-alley', label: '西侧粉色高墙外巷（踩车顶翻墙点）', x: 60, y: 65, w: 145, h: 465, kind: 'road' },
+          { id: 'ss-courtyard', label: '北侧封闭后院（绿色垃圾箱与后门）', x: 205, y: 65, w: 625, h: 120, kind: 'outdoor' },
+          { id: 'ss-backoffice', label: '北侧后场办公室（$11,700 柜中保险箱）', x: 205, y: 185, w: 625, h: 125, kind: 'restricted' },
+          { id: 'ss-booth', label: '中段三窗防弹柜台隔间（2 名紫衣柜员）', x: 265, y: 310, w: 505, h: 105, kind: 'restricted' },
+          { id: 'ss-lobby', label: '南侧客户营业大厅（环绕式玻璃递钞窗）', x: 205, y: 415, w: 625, h: 115, kind: 'indoor' },
+          { id: 'ss-east-lot', label: '东侧民宅草地与木栅栏（摘面罩消星撤离区）', x: 830, y: 65, w: 215, h: 465, kind: 'grass' },
+          { id: 'ss-plaza-lot', label: '南侧 Southside Plaza 停车场（纹身店旁）', x: 60, y: 530, w: 985, h: 120, kind: 'road' },
+        ],
+        walls: [
+          // Pink perimeter wall around courtyard
+          [205, 65, 830, 65],
+          [205, 65, 205, 185],
+          [830, 65, 830, 185],
+          // Main store outer shell
+          [205, 185, 830, 185],
+          [830, 185, 830, 530],
+          [205, 530, 830, 530],
+          [205, 185, 205, 530],
+          // Interior partitions
+          [205, 310, 830, 310],
+          [265, 310, 265, 415],
+          [770, 310, 770, 415],
+          [265, 415, 770, 415],
+        ],
+        doors: [
+          { x1: 205, y1: 105, x2: 205, y2: 145 }, // Pink wall vault-over spot
+          { x1: 350, y1: 185, x2: 400, y2: 185, locked: true }, // Rear dumpster metal door
+          { x1: 685, y1: 310, x2: 735, y2: 310, locked: true }, // Locked inner door
+          { x1: 265, y1: 530, x2: 335, y2: 530 }, // Front entrance
+        ],
+        obstacles: [
+          { id: 'ss-car', x: 105, y: 95, w: 82, h: 55, kind: 'vehicle', label: '垫脚跑车（翻粉色墙）' },
+          { id: 'ss-dumpster', x: 255, y: 140, w: 80, h: 42, kind: 'container', label: '涂鸦绿垃圾箱' },
+          { id: 'ss-cabinet', x: 540, y: 200, w: 130, h: 46, kind: 'cover', label: '木制壁柜（藏保险箱）' },
+          { id: 'ss-glass-w', x: 285, y: 405, w: 130, h: 20, kind: 'cover', label: '西侧递钞窗' },
+          { id: 'ss-glass-c', x: 455, y: 405, w: 130, h: 20, kind: 'cover', label: '中段递钞窗' },
+          { id: 'ss-glass-e', x: 625, y: 405, w: 130, h: 20, kind: 'cover', label: '东侧递钞窗' },
+        ],
+      },
+    ],
+    pois: [
+      { id: 'ss-wall-vault', floor: '1f', type: 'entry', x: 205, y: 125, label: '踩车顶翻越粉色高墙' },
+      { id: 'ss-rear-door', floor: '1f', type: 'entry_lockpick', x: 375, y: 185, label: '垃圾箱旁后门（撬锁）' },
+      { id: 'ss-safe', floor: '1f', type: 'safe', x: 605, y: 235, label: '壁柜保险箱 (+$11,700)' },
+      { id: 'ss-front-door', floor: '1f', type: 'entry', x: 300, y: 530, label: 'Southside Plaza 正门' },
+      { id: 'ss-windows', floor: '1f', type: 'loot_valuable', x: 520, y: 445, label: '三窗递钞口 (+$3,960)' },
+      { id: 'ss-grass-ext', floor: '1f', type: 'vehicle_extract', x: 945, y: 310, label: '东侧民宅草地摘面罩撤离' },
+    ],
+    enemies: [
+      { id: 'ss-teller1', label: '紫衣柜员 #1（左窗）', floor: '1f', x: 410, y: 365, facingDeg: 90, fovDeg: 80, fovRadius: 130, role: 'guard' },
+      { id: 'ss-teller2', label: '紫衣柜员 #2（右窗）', floor: '1f', x: 645, y: 365, facingDeg: 90, fovDeg: 80, fovRadius: 130, hasRadio: true, role: 'guard' },
+    ],
+    routes: [
+      {
+        id: 'ss-wall-vault-duo-clean',
+        title: '踩车翻墙开 $11,700 保险箱 + 前厅威慑递钞流（实录 1:1 复原）',
+        style: 'duo_sync',
+        difficulty: 2,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '开锁工具', '消音手枪', '双人搭档（Jason + Lucia）'],
+        estimatedTimeSec: 201,
+        summary:
+          'GPSOLVED（5MrpaIqgJtA）实录 +$15,660 全流程：跑车贴西侧粉色墙根踩车顶翻墙入后院 → 撬后门破开 $11,700 壁柜保险箱 → 绕正门举枪隔窗威慑 2 名紫衣柜员递出 $3,960 标记钞票 → 冲向东侧民宅草地摘面罩零警车脱身。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: '5MrpaIqgJtA',
+          author: 'GPSOLVED',
+          title: 'GTA 6: How To Rob PAYDAY LOANS STORE - SOUTHSIDE - NO COPS CHASE (+$15,660)',
+          url: 'https://www.youtube.com/watch?v=5MrpaIqgJtA',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'entry',
+            title: '把车停贴西侧粉色高墙，踩车顶翻越进封闭后院',
+            tip: '后院铁门常闭，将跑车斜停在西侧粉色墙外，踩上引擎盖与车顶直接翻墙落入后院，避开正街视线。',
+            path: [[145, 125], [205, 125], [375, 145]],
+            targetPoiId: 'ss-wall-vault',
+            videoTimeSec: 24,
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '撬开涂鸦垃圾箱旁后门，破开木制壁柜保险箱（+$11,700）',
+            tip: '戴上面罩撬开绿色涂鸦垃圾箱旁的铁门，进入后场办公室后直接破开北墙木制壁柜内的保险箱，单箱直接拿走 $11,700 标记钞票。',
+            path: [[375, 145], [375, 185], [460, 245], [605, 235]],
+            targetPoiId: 'ss-safe',
+            videoTimeSec: 54,
+          },
+          {
+            step: 3,
+            floor: '1f',
+            action: 'move',
+            title: '不碰加固内门，退回后院绕至 Southside Plaza 正门',
+            tip: '为了不触发炸药警报，原路退出后门沿西侧通道绕到南侧商业街停车场正门，切出消音手枪准备控场。',
+            path: [[605, 235], [375, 185], [205, 125], [130, 565], [300, 565], [300, 530]],
+            targetPoiId: 'ss-front-door',
+            videoTimeSec: 90,
+          },
+          {
+            step: 4,
+            floor: '1f',
+            action: 'loot',
+            title: '隔防弹玻璃威慑 2 名紫衣柜员，三窗连收 $3,960 标记钞票',
+            tip: '进大厅后轮流举枪瞄准窗内 2 名紫衣柜员（INTIMIDATE），他们会把标记钞票从递钞口推出；按左→中→右三窗顺序扫空，由搭档看守大门，总额升至 $15,660。',
+            path: [[300, 530], [350, 455], [520, 445], [685, 455]],
+            targetEnemyIds: ['ss-teller1', 'ss-teller2'],
+            targetPoiId: 'ss-windows',
+            videoTimeSec: 114,
+          },
+          {
+            step: 5,
+            floor: '1f',
+            action: 'extract',
+            title: '抢在警笛到达前冲出正门，钻东侧民宅草地摘面罩零追击',
+            tip: '收完最后一口钞票立刻冲出正门向东狂奔，沿粉色围墙拐入民宅草地并摘掉面罩（触发 Incognito 隐匿状态），翻过木栅栏徒步离场即可全程零追击。',
+            path: [[685, 455], [300, 530], [300, 575], [885, 575], [945, 310]],
+            targetPoiId: 'ss-grass-ext',
+            videoTimeSec: 138,
+          },
+        ],
+      },
+      {
+        id: 'ss-noobblox-full-stealth',
+        title: '单人纯潜行后院快打流（实录验证）',
+        style: 'silenced_precision',
+        difficulty: 3,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '消音手枪', '开锁工具'],
+        estimatedTimeSec: 209,
+        summary:
+          'NoobBlox（DgSTvlHdzPM）单人路线：同样翻墙先取后场 $11,700 保险箱，再快进前厅压制柜员扫钞并提前在东侧路口停好接应车迅速转场。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'DgSTvlHdzPM',
+          author: 'NoobBlox',
+          title: 'How To Rob SOUTHSIDE Payday Loans 100% STEALTH In GTA 6!',
+          url: 'https://www.youtube.com/watch?v=DgSTvlHdzPM',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '翻越粉色墙撬后门，先拿 $11,700 保险箱',
+            tip: '单人行动时先清空后场大额保险箱，确保最大利润落袋。',
+            path: [[145, 125], [205, 125], [375, 185], [605, 235]],
+            targetPoiId: 'ss-safe',
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'extract',
+            title: '前厅快扫三窗递钞口，向东切出接应车撤离',
+            tip: '用消音手枪快速威慑两名柜员递出钞票，拿完立刻往东侧街道撤退。',
+            path: [[605, 235], [375, 185], [130, 565], [300, 530], [520, 445], [300, 530], [945, 310]],
+            targetEnemyIds: ['ss-teller1', 'ss-teller2'],
+            targetPoiId: 'ss-grass-ext',
+          },
+        ],
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 5. Hamlet Quick Buck (哈姆雷特快钱贷款店) — 1:1 from BEG_cKlQ6hw
+  // =========================================================================
+  {
+    id: 'pl-hamlet-quick-buck',
+    name: { zh: '哈姆雷特快钱贷款店', en: 'Hamlet Quick Buck' },
+    category: 'payday_loan',
+    faction: '商业金融机构（发薪日贷款）',
+    region: 'Hamlet（哈姆雷特）',
+    difficulty: 2,
+    safeCode: '9034',
+    rewards: [
+      '后场杂物间微波炉下保险箱（密码 9034，约 $9,200 标记钞票）',
+      '防弹柜台标记钞票（约 $3,200，合计 $12,400，上限 $15,000）',
+      '零警报、零击杀、零通缉完美潜行路线',
+    ],
+    summary:
+      '按 GPSOLVED（BEG_cKlQ6hw）实录 1:1 复原：先不戴面罩大摇大摆进前厅，用望远镜/缩放偷看防弹玻璃内侧贴纸背后的黄色便签，直接获取保险箱密码 9034！随后绕至后巷撬开枣红色后门，非致命放倒后场与柜台全部员工扫空 $3,200 柜台钞票，回后场输入 9034 开启 $9,200 保险箱并删除电脑录像，全程零警报、零击杀、零警星从正门走回 SUV 撤离。',
+    floors: [
+      {
+        id: '1f',
+        label: '1F 哈姆雷特商业街门店 · 后巷、杂物保险箱间与前厅',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'hq-alley', label: '北侧矮墙后巷（枣红色金属后门）', x: 60, y: 50, w: 980, h: 115, kind: 'road' },
+          { id: 'hq-backroom', label: '西北后场杂物间（保险箱 9034 · 微波炉下）', x: 185, y: 165, w: 355, h: 175, kind: 'restricted' },
+          { id: 'hq-office', label: '东北经理办公区（安保监控电脑）', x: 540, y: 165, w: 325, h: 175, kind: 'restricted' },
+          { id: 'hq-booth', label: '中段防弹玻璃柜台隔间（2 名柜员）', x: 185, y: 340, w: 465, h: 105, kind: 'restricted' },
+          { id: 'hq-lobby', label: '南侧客户营业大厅（便签侦察点 + 正门）', x: 185, y: 445, w: 680, h: 105, kind: 'indoor' },
+          { id: 'hq-front-lot', label: '南侧临街停车场（接应 SUV 泊位）', x: 60, y: 550, w: 980, h: 105, kind: 'road' },
+        ],
+        walls: [
+          [185, 165, 865, 165],
+          [865, 165, 865, 550],
+          [185, 550, 865, 550],
+          [185, 165, 185, 550],
+          [540, 165, 540, 340],
+          [185, 340, 865, 340],
+          [650, 340, 650, 445],
+          [185, 445, 650, 445],
+        ],
+        doors: [
+          { x1: 300, y1: 165, x2: 355, y2: 165, locked: true }, // Maroon rear alley door
+          { x1: 540, y1: 230, x2: 540, y2: 275 }, // Backroom to Office
+          { x1: 380, y1: 340, x2: 430, y2: 340 }, // Yellow interior door to teller booth
+          { x1: 710, y1: 340, x2: 760, y2: 340 }, // Staff hallway door to lobby
+          { x1: 485, y1: 550, x2: 555, y2: 550 }, // Front main entrance
+        ],
+        obstacles: [
+          { id: 'hq-shelf', x: 205, y: 235, w: 65, h: 90, kind: 'container', label: '杂物储藏架' },
+          { id: 'hq-desk', x: 660, y: 200, w: 155, h: 60, kind: 'table', label: '经理监控办公桌' },
+          { id: 'hq-counter', x: 215, y: 405, w: 410, h: 36, kind: 'cover', label: '防弹柜台（标记钞票）' },
+          { id: 'hq-suv', x: 460, y: 580, w: 120, h: 58, kind: 'vehicle', label: '接应 SUV（Baller ST-D）' },
+        ],
+      },
+    ],
+    pois: [
+      { id: 'hq-front-recon', floor: '1f', type: 'entry', x: 520, y: 550, label: '正门（先无伪装侦察）' },
+      { id: 'hq-code-note', floor: '1f', type: 'loot_valuable', x: 430, y: 465, label: '柜台玻璃密码便签 (9034)', note: '缩放偷看 $500 绿贴纸后的黄便签' },
+      { id: 'hq-rear-door', floor: '1f', type: 'entry_lockpick', x: 328, y: 165, label: '枣红色后门（撬锁潜入）' },
+      { id: 'hq-safe', floor: '1f', type: 'safe', x: 235, y: 195, label: '杂物间保险箱 (9034 / +$9,200)' },
+      { id: 'hq-cctv', floor: '1f', type: 'security_panel', x: 740, y: 235, label: '监控电脑（删除录像）' },
+      { id: 'hq-bills', floor: '1f', type: 'loot_valuable', x: 420, y: 390, label: '柜台标记钞票 (+$3,200)' },
+      { id: 'hq-suv-ext', floor: '1f', type: 'vehicle_extract', x: 520, y: 608, label: '前门接应 SUV（零星离场）' },
+    ],
+    enemies: [
+      { id: 'hq-back-staff', label: '后场杂物间员工', floor: '1f', x: 455, y: 245, facingDeg: 270, fovDeg: 65, fovRadius: 105, role: 'guard' },
+      { id: 'hq-teller1', label: '棕色毛衣女柜员 #1', floor: '1f', x: 350, y: 385, facingDeg: 90, fovDeg: 75, fovRadius: 120, role: 'guard' },
+      { id: 'hq-teller2', label: '柜台女职员 #2', floor: '1f', x: 545, y: 385, facingDeg: 90, fovDeg: 75, fovRadius: 120, hasRadio: true, role: 'guard' },
+    ],
+    routes: [
+      {
+        id: 'hq-code-9034-zero-alarm',
+        title: '便签偷密码 9034 + 后门零警报零击杀流（实录 1:1 复原）',
+        style: 'melee_ghost',
+        difficulty: 1,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '开锁工具', '面罩', '徒手勒晕'],
+        estimatedTimeSec: 165,
+        summary:
+          'GPSOLVED（BEG_cKlQ6hw）实录全流程：无伪装进前厅缩放玻璃拿密码 9034 → 绕后巷撬枣红色后门放倒后场员工 → 穿黄门无声制服 2 名柜员扫空 $3,200 → 回杂物间输入 9034 开 $9,200 保险箱并删监控录像 → 正门零星回 SUV 撤离（总计 $12,400）。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'BEG_cKlQ6hw',
+          author: 'GPSOLVED',
+          title: 'GTA 6: ROB QUICK BUCK HAMLET Loan Store (No Alarms, No Cops, No Kills)',
+          url: 'https://www.youtube.com/watch?v=BEG_cKlQ6hw',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'entry',
+            title: '不戴面罩进前厅，缩放偷看玻璃内侧密码便签（9034）',
+            tip: '把 SUV 停在店门口后空手进前厅，对着柜台玻璃上绿色「$500 / 12 HOURS」贴纸缝隙缩放，直接记下写着 9034 的黄色便签（会自动记入笔记）。',
+            path: [[520, 608], [520, 550], [430, 480]],
+            targetPoiId: 'hq-code-note',
+            videoTimeSec: 18,
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'melee_kill',
+            title: '绕至后巷戴面罩撬枣红色后门，非致命放倒后场员工',
+            tip: '退出正门沿建筑侧巷绕到北侧后院，戴上面罩撬开枣红色金属后门，进门先无声勒晕后场员工。',
+            path: [[430, 480], [520, 550], [925, 550], [925, 110], [328, 110], [328, 165], [455, 245]],
+            targetEnemyIds: ['hq-back-staff'],
+            targetPoiId: 'hq-rear-door',
+            videoTimeSec: 48,
+          },
+          {
+            step: 3,
+            floor: '1f',
+            action: 'loot',
+            title: '穿黄色内门潜入柜台隔间，制服 2 名柜员扫空 $3,200',
+            tip: '不要碰右侧爆破门，直接推开杂物间南侧的黄色木门悄无声息摸到柜员背后，依次非致命放倒 2 名女柜员并收光所有标记钞票。',
+            path: [[455, 245], [405, 340], [350, 385], [420, 390], [545, 385]],
+            targetEnemyIds: ['hq-teller1', 'hq-teller2'],
+            targetPoiId: 'hq-bills',
+            videoTimeSec: 84,
+          },
+          {
+            step: 4,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '回杂物间输入 9034 开 $9,200 保险箱，并去经理室删录像',
+            tip: '退回西北杂物间，在微波炉下方的黑色保险箱输入 9034 拿走 $9,200（总计 $12,400），随后进入东北经理室操作电脑删除监控录像。',
+            path: [[545, 385], [405, 340], [235, 195], [540, 252], [740, 235]],
+            targetPoiId: 'hq-safe',
+            videoTimeSec: 120,
+          },
+          {
+            step: 5,
+            floor: '1f',
+            action: 'extract',
+            title: '从员工通道穿出正门，把行李袋放回 SUV 零通缉撤离',
+            tip: '全程无警报无击杀，摘下面罩从正门直接走回停在门口的 Baller ST-D SUV，装袋驶离即可。',
+            path: [[740, 235], [735, 340], [735, 480], [520, 550], [520, 608]],
+            targetPoiId: 'hq-suv-ext',
+            videoTimeSec: 148,
+          },
+        ],
+      },
+      {
+        id: 'hq-wowquests-99s-speed',
+        title: '99 秒直奔 9034 保险箱极速掠夺流（实录验证）',
+        style: 'cheese_creative',
+        difficulty: 1,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '开锁工具'],
+        estimatedTimeSec: 99,
+        summary:
+          'WoW Quests（4EoaATyT77A）极速思路：已知密码 9034 可直接省去前厅侦察步骤，直奔后巷撬门直开 9034 保险箱拿走 $9,200 主收益，1 分半内完工。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: '4EoaATyT77A',
+          author: 'WoW Quests',
+          title: 'Hamlet Quick Buck Safe Code GTA 6',
+          url: 'https://www.youtube.com/watch?v=4EoaATyT77A',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '跳过前厅侦察，后门直入输入 9034 速拿 $9,200',
+            tip: '直接撬枣红色后门放倒后场员工，输入 9034 拿完保险箱现金即可按需补搜柜台或直接后门脱身。',
+            path: [[328, 110], [328, 165], [455, 245], [235, 195], [328, 165], [328, 110]],
+            targetEnemyIds: ['hq-back-staff'],
+            targetPoiId: 'hq-safe',
+          },
+        ],
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 6. La Perle Quick Buck (拉佩尔快钱贷款店) — 1:1 from lRErZKZil_g
+  // =========================================================================
+  {
+    id: 'pl-la-perle-quick-buck',
+    name: { zh: '拉佩尔快钱贷款店', en: 'La Perle Quick Buck' },
+    category: 'payday_loan',
+    faction: '商业金融机构（发薪日贷款）',
+    region: 'La Perle（拉佩尔 · 罪恶城）',
+    difficulty: 2,
+    rewards: [
+      '后场档案室落地保险箱（约 $4,500 标记钞票）',
+      '前厅防弹柜台标记钞票（约 $3,960+，单次总计 $8,460~$15,000）',
+      '106 秒零通缉星数极速脱身路线',
+    ],
+    summary:
+      '按 OnlyLui（lRErZKZil_g）实录 1:1 复原：位于罪恶城拉佩尔区街角。后巷爬梯旁绿色后门可撬锁直入后场茶水档案室，无声放倒紫衣员工后破开落地保险箱拿走 $4,500；不炸蓝色加固内门，而是绕棕榈灌木至正门，放倒前厅女保安并撬开蓝色 Staff Only 门，制服红衣女柜员扫空全部柜台标记钞票，全程零警星完工。',
+    floors: [
+      {
+        id: '1f',
+        label: '1F 拉佩尔街角门店 · 绿后门档案室与蓝门前厅',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'lp-alley', label: '北侧爬梯后巷（绿色金属后门）', x: 60, y: 55, w: 980, h: 115, kind: 'road' },
+          { id: 'lp-backoffice', label: '北侧茶水与档案室（$4,500 落地保险箱）', x: 195, y: 170, w: 665, h: 155, kind: 'restricted' },
+          { id: 'lp-booth', label: '西侧防弹柜台隔间（红衣女柜员 + 标记钞票）', x: 195, y: 325, w: 375, h: 205, kind: 'restricted' },
+          { id: 'lp-lobby', label: '东侧客户前厅（女保安 + 蓝 Staff Only 门 + ATM）', x: 570, y: 325, w: 290, h: 205, kind: 'indoor' },
+          { id: 'lp-palms', label: '东侧棕榈灌木绕行小道', x: 860, y: 170, w: 165, h: 360, kind: 'grass' },
+          { id: 'lp-street', label: '南侧拉佩尔临街人行道', x: 60, y: 530, w: 980, h: 115, kind: 'road' },
+        ],
+        walls: [
+          [195, 170, 860, 170],
+          [860, 170, 860, 530],
+          [195, 530, 860, 530],
+          [195, 170, 195, 530],
+          [195, 325, 860, 325],
+          [570, 325, 570, 530],
+        ],
+        doors: [
+          { x1: 280, y1: 170, x2: 335, y2: 170, locked: true }, // Green rear metal door
+          { x1: 420, y1: 325, x2: 470, y2: 325, locked: true }, // Blue reinforced explosive door
+          { x1: 570, y1: 375, x2: 570, y2: 425, locked: true }, // Blue Staff Only door from lobby
+          { x1: 685, y1: 530, x2: 755, y2: 530 }, // Front main entrance
+        ],
+        obstacles: [
+          { id: 'lp-cooler', x: 215, y: 200, w: 55, h: 65, kind: 'cover', label: '饮水机与水槽' },
+          { id: 'lp-files', x: 560, y: 190, w: 195, h: 48, kind: 'container', label: '档案铁柜与纸箱' },
+          { id: 'lp-counter', x: 525, y: 360, w: 42, h: 145, kind: 'cover', label: '防弹柜台（标记钞票）' },
+          { id: 'lp-printer', x: 225, y: 350, w: 120, h: 55, kind: 'table', label: '打印工作台' },
+          { id: 'lp-atm', x: 805, y: 365, w: 45, h: 55, kind: 'cover', label: '前厅 ATM' },
+        ],
+      },
+    ],
+    pois: [
+      { id: 'lp-rear-door', floor: '1f', type: 'entry_lockpick', x: 308, y: 170, label: '爬梯旁绿色后门（撬锁）' },
+      { id: 'lp-safe', floor: '1f', type: 'safe', x: 715, y: 255, label: '档案室落地保险箱 (+$4,500)' },
+      { id: 'lp-front-door', floor: '1f', type: 'entry', x: 720, y: 530, label: '拉佩尔正门入口' },
+      { id: 'lp-staff-door', floor: '1f', type: 'entry_lockpick', x: 570, y: 400, label: '蓝色 Staff Only 门（撬锁）' },
+      { id: 'lp-bills', floor: '1f', type: 'loot_valuable', x: 465, y: 430, label: '柜台标记钞票（+$3,960+）' },
+      { id: 'lp-extract', floor: '1f', type: 'vehicle_extract', x: 945, y: 585, label: '南侧街角零星撤离' },
+    ],
+    enemies: [
+      { id: 'lp-back-staff', label: '后场紫衣员工', floor: '1f', x: 440, y: 235, facingDeg: 90, fovDeg: 65, fovRadius: 105, role: 'guard' },
+      { id: 'lp-guard', label: '前厅女保安', floor: '1f', x: 675, y: 420, facingDeg: 90, fovDeg: 75, fovRadius: 130, hasRadio: true, role: 'guard' },
+      { id: 'lp-teller', label: '红衣女柜员', floor: '1f', x: 420, y: 420, facingDeg: 0, fovDeg: 75, fovRadius: 120, role: 'guard' },
+    ],
+    routes: [
+      {
+        id: 'lp-zero-stars-106s',
+        title: '绿后门开箱 + 绕正门撬蓝门零星速通流（实录 1:1 复原）',
+        style: 'melee_ghost',
+        difficulty: 2,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '开锁工具', '消音冲锋枪/手枪'],
+        estimatedTimeSec: 106,
+        summary:
+          'OnlyLui（lRErZKZil_g）106 秒零星实录：撬开爬梯旁绿色后门放倒紫衣员工 → 破开 $4,500 落地保险箱 → 不炸内门，穿东侧棕榈灌木绕至正门放倒女保安 → 撬开蓝色 Staff Only 门制服红衣女柜员扫空柜台，全程 0 星撤离。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'lRErZKZil_g',
+          author: 'OnlyLui',
+          title: 'How to Rob Quick Buck La Perle in GTA 6 with ZERO Stars',
+          url: 'https://www.youtube.com/watch?v=lRErZKZil_g',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'melee_kill',
+            title: '撬开爬梯旁绿色后门，背身放倒紫衣员工',
+            tip: '在北侧后巷爬梯左侧撬开绿色后门，进门见紫衣员工正背对饮水机整理白板，直接无声近战击倒。',
+            path: [[308, 110], [308, 170], [440, 235]],
+            targetEnemyIds: ['lp-back-staff'],
+            targetPoiId: 'lp-rear-door',
+            videoTimeSec: 6,
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '破开档案柜旁落地保险箱（+$4,500），绕棕榈灌木去正门',
+            tip: '在档案柜右侧撬开灰色落地保险箱拿到 $4,500；避开南侧蓝色加固爆破门，退回绿后门穿过东侧棕榈灌木绕至正门。',
+            path: [[440, 235], [715, 255], [308, 170], [308, 110], [935, 110], [935, 580], [720, 580], [720, 530]],
+            targetPoiId: 'lp-safe',
+            videoTimeSec: 36,
+          },
+          {
+            step: 3,
+            floor: '1f',
+            action: 'melee_kill',
+            title: '举枪控住前厅女保安并击倒，迅速撬开蓝色 Staff Only 门',
+            tip: '推开正门立刻举枪威慑前厅女保安阻止其拔枪报警，上前近战放倒后立刻撬开左侧蓝色 Staff Only 门。',
+            path: [[720, 530], [675, 420], [570, 400]],
+            targetEnemyIds: ['lp-guard'],
+            targetPoiId: 'lp-staff-door',
+            videoTimeSec: 66,
+          },
+          {
+            step: 4,
+            floor: '1f',
+            action: 'extract',
+            title: '制服红衣女柜员扫空全部标记钞票，零警星潇洒离场',
+            tip: '进隔间威慑并控制红衣女柜员，扫空两张柜台的标记钞票（$8,460+），从正门走出即可保持 0 星脱身。',
+            path: [[570, 400], [420, 420], [465, 430], [570, 400], [720, 530], [945, 585]],
+            targetEnemyIds: ['lp-teller'],
+            targetPoiId: 'lp-bills',
+            videoTimeSec: 84,
+          },
+        ],
+      },
+      {
+        id: 'lp-bawsarnold-breach',
+        title: '后场爆破内门直切柜台流（实录验证）',
+        style: 'loud_speedrun',
+        difficulty: 3,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '定向炸药', '开锁工具'],
+        estimatedTimeSec: 212,
+        summary:
+          'Bawsarnold（cLfKcxGs-ZI）路线：在后场开完保险箱后直接炸开蓝色加固内门突入柜台，省去绕前门撬锁步骤，但需提前在后巷备好高速接应车应对警方响应。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'cLfKcxGs-ZI',
+          author: 'Bawsarnold',
+          title: 'GTA 6 Quick Buck La Perle – Payday Loans Store',
+          url: 'https://www.youtube.com/watch?v=cLfKcxGs-ZI',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '绿后门潜入拿 $4,500 保险箱后炸开蓝色加固门',
+            tip: '放倒紫衣员工开完保险箱，在蓝色内门安放炸药引爆直切防弹柜台内部。',
+            path: [[308, 110], [308, 170], [440, 235], [715, 255], [445, 325]],
+            targetEnemyIds: ['lp-back-staff'],
+            targetPoiId: 'lp-safe',
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'extract',
+            title: '速扫柜台标记钞票，原路退回北侧后巷驾车撤离',
+            tip: '趁警方尚未合围迅速收完柜台钞票，退回绿后门上车高速甩脱。',
+            path: [[445, 325], [465, 430], [445, 325], [308, 170], [308, 110]],
+            targetEnemyIds: ['lp-teller'],
+            targetPoiId: 'lp-bills',
+          },
+        ],
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 7. Payline Loans 247 (247 薪资快贷) — 1:1 Reconstructed from XXDriwqqqFA
+  // =========================================================================
+  {
+    id: 'pl-payline-247',
+    name: { zh: '247 薪资快贷', en: 'Payline Loans 247' },
+    category: 'payday_loan',
+    faction: '商业金融机构（发薪日贷款）',
+    region: 'Hamlet Plaza（哈姆雷特广场 · 罪恶戴尔县）',
+    difficulty: 2,
+    safeCode: '1046',
+    rewards: [
+      '后场储藏间落地保险箱（密码 1046，高达 $11,800 标记钞票）',
+      '前厅防弹柜台标记钞票（约 $1,800，单次合计 $13,600）',
+      '零警报、零击杀、零通缉完美潜行路线',
+    ],
+    summary:
+      '按 GPSOLVED（XXDriwqqqFA）实录 1:1 复原：位于哈姆雷特广场（Hamlet Plaza，紧邻 CASH FAST 与 MIO）。将接应车停在北侧后街，从红白遮阳棚下的白色后门撬锁进入紫色墙面安保办公区，在储藏间保险箱输入密码 1046 直接斩获 $11,800；不炸加固内门，绕草坪至前厅撬开枣红色 Staff Only 门非致命放倒蓝衣男柜员扫空 $1,800（总计 $13,600），摘面罩零星驾车驶离。',
+    floors: [
+      {
+        id: '1f',
+        label: '1F Hamlet Plaza 门店 · 紫色后场办公区与青墙前厅',
+        width: 1100,
+        height: 700,
+        zones: [
+          { id: 'pl247-alley', label: '北侧商业街后巷（红白遮阳棚 · 后街车位）', x: 60, y: 50, w: 980, h: 115, kind: 'road' },
+          { id: 'pl247-sec', label: '西北紫色安保办公区（三连屏监控台）', x: 185, y: 165, w: 390, h: 160, kind: 'restricted' },
+          { id: 'pl247-vault-alcove', label: '东北后场储藏间（保险箱 1046 · +$11,800）', x: 575, y: 165, w: 285, h: 160, kind: 'restricted' },
+          { id: 'pl247-booth', label: '中段防弹柜台隔间（蓝衣男柜员 + 标记钞票）', x: 255, y: 325, w: 525, h: 110, kind: 'restricted' },
+          { id: 'pl247-lobby', label: '南侧青墙客户大厅（枣红 Staff Only 门）', x: 185, y: 435, w: 675, h: 110, kind: 'indoor' },
+          { id: 'pl247-lawn', label: '东侧围栏草坪绕行道', x: 860, y: 165, w: 175, h: 380, kind: 'grass' },
+          { id: 'pl247-plaza', label: '南侧 Hamlet Plaza 商业街停车场', x: 60, y: 545, w: 980, h: 110, kind: 'road' },
+        ],
+        walls: [
+          [185, 165, 860, 165],
+          [860, 165, 860, 545],
+          [185, 545, 860, 545],
+          [185, 165, 185, 545],
+          [575, 165, 575, 325],
+          [185, 325, 860, 325],
+          [255, 325, 255, 435],
+          [780, 325, 780, 435],
+          [255, 435, 780, 435],
+        ],
+        doors: [
+          { x1: 310, y1: 165, x2: 365, y2: 165, locked: true }, // White rear awning door
+          { x1: 575, y1: 225, x2: 575, y2: 270 }, // Purple office to safe storage alcove
+          { x1: 460, y1: 325, x2: 510, y2: 325, locked: true }, // Reinforced white explosive door
+          { x1: 210, y1: 435, x2: 250, y2: 435, locked: true }, // Maroon Staff Only door on left
+          { x1: 585, y1: 545, x2: 655, y2: 545 }, // Front double glass doors
+        ],
+        obstacles: [
+          { id: 'pl247-car', x: 745, y: 78, w: 125, h: 56, kind: 'vehicle', label: "Jason '72 Tulip（后街泊位）" },
+          { id: 'pl247-monitors', x: 215, y: 205, w: 195, h: 48, kind: 'table', label: '三连屏安保桌' },
+          { id: 'pl247-shelves', x: 745, y: 195, w: 95, h: 110, kind: 'container', label: '蓝架储物箱' },
+          { id: 'pl247-counter', x: 315, y: 395, w: 430, h: 36, kind: 'cover', label: '防弹柜台（标记钞票）' },
+        ],
+      },
+    ],
+    pois: [
+      { id: 'pl247-rear-door', floor: '1f', type: 'entry_lockpick', x: 338, y: 165, label: '红白遮阳棚白色后门（撬锁）' },
+      { id: 'pl247-sec-desk', floor: '1f', type: 'security_panel', x: 310, y: 235, label: '紫色安保监控台' },
+      { id: 'pl247-safe', floor: '1f', type: 'safe', x: 650, y: 205, label: '储藏间保险箱 (1046 / +$11,800)' },
+      { id: 'pl247-front-door', floor: '1f', type: 'entry', x: 620, y: 545, label: 'Payline 247 玻璃正门' },
+      { id: 'pl247-staff-door', floor: '1f', type: 'entry_lockpick', x: 230, y: 435, label: '左侧枣红 Staff Only 门（撬锁）' },
+      { id: 'pl247-bills', floor: '1f', type: 'loot_valuable', x: 520, y: 380, label: '柜台标记钞票 (+$1,800)' },
+      { id: 'pl247-car-ext', floor: '1f', type: 'vehicle_extract', x: 805, y: 106, label: '后街接应车（零星离场）' },
+    ],
+    enemies: [
+      { id: 'pl247-teller', label: '蓝衣男柜员', floor: '1f', x: 520, y: 365, facingDeg: 90, fovDeg: 80, fovRadius: 130, hasRadio: true, role: 'guard' },
+    ],
+    routes: [
+      {
+        id: 'pl247-code-1046-zero-alarm',
+        title: '后门直开 1046 保险箱 + 撬前厅红门零星流（实录 1:1 复原）',
+        style: 'melee_ghost',
+        difficulty: 1,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '开锁工具', '面罩', '双人搭档'],
+        estimatedTimeSec: 197,
+        summary:
+          'GPSOLVED（XXDriwqqqFA）实录全流程：后街泊车戴面罩撬红白遮阳棚白色后门 → 紫色办公区旁储藏间输入 1046 拿走 $11,800 → 不炸加固门，绕东侧草坪进正门撬开枣红 Staff Only 门非致命放倒蓝衣柜员扫空 $1,800（合计 $13,600）→ 摘面罩回后街上车零星驶离。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'XXDriwqqqFA',
+          author: 'GPSOLVED',
+          title: 'GTA 6: ROB PAYLINE LOANS 247 in STEALTH (No Alarms, No Cops, No Kills)',
+          url: 'https://www.youtube.com/watch?v=XXDriwqqqFA',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'entry',
+            title: '后街泊车戴面罩，撬开红白遮阳棚下的白色后门',
+            tip: '把接应车停在北侧后街路边，沿后巷跑至红白条纹遮阳棚下方，撬开白色后门进入紫色墙面安保办公区。',
+            path: [[805, 106], [338, 110], [338, 165], [338, 255]],
+            targetPoiId: 'pl247-rear-door',
+            videoTimeSec: 36,
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '储藏间输入密码 1046，开启落地保险箱狂揽 $11,800',
+            tip: '穿过紫色办公室进入东北储藏间，在黑色落地保险箱键盘输入 1046，直接收走 $11,800 标记钞票。',
+            path: [[338, 255], [575, 248], [650, 205]],
+            targetPoiId: 'pl247-safe',
+            videoTimeSec: 72,
+          },
+          {
+            step: 3,
+            floor: '1f',
+            action: 'move',
+            title: '避开白色爆破内门，退回后巷绕东侧草坪转往正门',
+            tip: '不要触碰南墙的白色爆破内门，原路退出白色后门，沿东侧铁丝网与绿草坪绕至 Hamlet Plaza 正面玻璃入口。',
+            path: [[650, 205], [575, 248], [338, 165], [338, 110], [935, 110], [935, 585], [620, 585], [620, 545]],
+            targetPoiId: 'pl247-front-door',
+            videoTimeSec: 102,
+          },
+          {
+            step: 4,
+            floor: '1f',
+            action: 'melee_kill',
+            title: '威慑柜员并撬开左侧枣红 Staff Only 门，放倒柜员扫空 $1,800',
+            tip: '进入青墙前厅后举枪威慑防弹玻璃内的蓝衣男柜员，顺手撬开左侧枣红色员工门冲入隔间将其非致命击倒，收光柜台全部标记钞票（总额 $13,600）。',
+            path: [[620, 545], [230, 480], [230, 435], [230, 380], [520, 365], [520, 380]],
+            targetEnemyIds: ['pl247-teller'],
+            targetPoiId: 'pl247-bills',
+            videoTimeSec: 126,
+          },
+          {
+            step: 5,
+            floor: '1f',
+            action: 'extract',
+            title: '走出正门摘掉面罩，沿草坪回后街装袋零星撤离',
+            tip: '全程无警报无击杀，走出正门立刻在遮阳区摘下面罩，步行绕回北侧后街把行李袋塞进车尾箱，轻松驶离哈姆雷特。',
+            path: [[520, 380], [230, 380], [230, 435], [620, 545], [935, 585], [935, 110], [805, 106]],
+            targetPoiId: 'pl247-car-ext',
+            videoTimeSec: 162,
+          },
+        ],
+      },
+      {
+        id: 'pl247-loki-loud-escape',
+        title: '后场爆破强攻 + 公路甩警流（实录验证）',
+        style: 'loud_speedrun',
+        difficulty: 3,
+        patchVersion: 'v1.02',
+        requiredGear: ['染料包干扰器', '定向炸药', '高速肌肉车'],
+        estimatedTimeSec: 240,
+        summary:
+          'Loki Gaming（vXmSfMYhymQ）强攻路线：开完 1046 保险箱后直接炸开白色加固内门清扫柜台，并利用哈姆雷特主干道与跨河大桥高速甩脱警方追击。',
+        sourceVideo: {
+          platform: 'youtube',
+          videoId: 'vXmSfMYhymQ',
+          author: 'Loki Gaming',
+          title: 'GTA 6 - Payline Loans 247 | Hamlet Payday Loan Robbery & Police Escape!',
+          url: 'https://www.youtube.com/watch?v=vXmSfMYhymQ',
+        },
+        steps: [
+          {
+            step: 1,
+            floor: '1f',
+            action: 'crack_safe',
+            title: '后门入内开 1046 保险箱，炸开白色加固内门直切柜台',
+            tip: '拿完 $11,800 后直接引爆南侧白色内门冲进柜台，压制蓝衣柜员速扫 $1,800。',
+            path: [[805, 106], [338, 165], [575, 248], [650, 205], [485, 325], [520, 380]],
+            targetEnemyIds: ['pl247-teller'],
+            targetPoiId: 'pl247-safe',
+          },
+          {
+            step: 2,
+            floor: '1f',
+            action: 'extract',
+            title: '退回后门上车，借跨河大桥直线拉爆警车',
+            tip: '沿后门迅速返回后街车辆，直奔跨河高架主路即可快速甩脱追兵。',
+            path: [[520, 380], [485, 325], [338, 165], [805, 106]],
+            targetPoiId: 'pl247-car-ext',
+          },
+        ],
+      },
+    ],
+  },
+];
