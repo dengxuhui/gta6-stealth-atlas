@@ -5,9 +5,7 @@ import { TacticalMap } from './components/TacticalMap';
 import { TargetPicker } from './components/TargetPicker';
 import { VideoDrawer } from './components/VideoDrawer';
 import { useWakeLock } from './lib/useWakeLock';
-import { BRIEFING, selectCurrent, useAtlasStore } from './store/useAtlasStore';
-
-const PREVIEW_STEP_MS = 3600;
+import { BRIEFING, PREVIEW_STEP_MS, selectCurrent, useAtlasStore } from './store/useAtlasStore';
 
 function useKeyboard() {
   useEffect(() => {
@@ -24,7 +22,7 @@ function useKeyboard() {
         else s.closeVideo();
         return;
       }
-      if (s.pickerOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (s.pickerOpen || e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLSelectElement) return;
       if (e.key === 'ArrowRight') s.advance(1);
       else if (e.key === 'ArrowLeft') s.advance(-1);
       else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) {

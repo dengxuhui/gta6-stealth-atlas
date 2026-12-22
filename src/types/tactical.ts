@@ -148,21 +148,13 @@ export interface TacticalLocation {
   routes: TacticalRoute[];
 }
 
-export const CATEGORY_META: Record<LocationCategory, { label: string; unit: string }> = {
-  gang_hideout: { label: '帮派据点', unit: '处' },
-  payday_loan: { label: '贷款店', unit: '家' },
-  jewelry_store: { label: '珠宝店 / 当铺', unit: '家' },
-  small_bank: { label: '小银行', unit: '家' },
-  major_bank: { label: '大银行 / 金库', unit: '家' },
-};
-
-export const ROUTE_STYLE_META: Record<RouteStyle, { label: string }> = {
-  melee_ghost: { label: '近身无声' },
-  silenced_precision: { label: '消音清场' },
-  duo_sync: { label: '双人配合' },
-  cheese_creative: { label: '取巧逃课' },
-  loud_speedrun: { label: '强攻速刷' },
-};
+export const CATEGORIES: LocationCategory[] = [
+  'gang_hideout',
+  'payday_loan',
+  'jewelry_store',
+  'small_bank',
+  'major_bank',
+];
 
 /**
  * 全站唯一的一套语义色，沿用 GTA 任务提示的习惯：
@@ -178,17 +170,16 @@ export const TONE_COLOR: Record<Tone, string> = {
   leave: '#63bcff',
 };
 
-/** verb 是玩家余光扫到的第一个词，必须短 */
-export const ACTION_META: Record<StepActionType, { verb: string; tone: Tone }> = {
-  entry: { verb: '潜入', tone: 'go' },
-  move: { verb: '移动', tone: 'go' },
-  melee_kill: { verb: '近身放倒', tone: 'danger' },
-  silenced_kill: { verb: '消音击杀', tone: 'danger' },
-  whistle_lure: { verb: '引出来杀', tone: 'danger' },
-  disable_security: { verb: '关掉安保', tone: 'danger' },
-  loot: { verb: '拿东西', tone: 'take' },
-  crack_safe: { verb: '开保险箱', tone: 'take' },
-  extract: { verb: '撤离', tone: 'leave' },
+export const ACTION_TONE: Record<StepActionType, Tone> = {
+  entry: 'go',
+  move: 'go',
+  melee_kill: 'danger',
+  silenced_kill: 'danger',
+  whistle_lure: 'danger',
+  disable_security: 'danger',
+  loot: 'take',
+  crack_safe: 'take',
+  extract: 'leave',
 };
 
 export const POI_TONE: Record<PoiType, Tone> = {

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { shotsFor, type Shot } from '../data/shots';
 import { selectCurrent, useAtlasStore } from '../store/useAtlasStore';
 import { TONE_COLOR } from '../types/tactical';
+import { useI18n } from '../i18n';
 
 /** 截图加一个圈。圈用双层描边，亮底暗底都看得见 */
 const MarkedShot: React.FC<{ shot: Shot; className?: string }> = ({ shot, className = '' }) => {
@@ -28,6 +29,7 @@ const MarkedShot: React.FC<{ shot: Shot; className?: string }> = ({ shot, classN
 /** 步骤里的「认准这里」：多张时两列排开，按遇到的先后编号 */
 export const StepShots: React.FC<{ routeId: string; index: number }> = ({ routeId, index }) => {
   const openShot = useAtlasStore((s) => s.openShot);
+  const { ui, t } = useI18n();
   const shots = shotsFor(routeId, index);
 
   // 下一步的图先下载好，切过去就能看
@@ -43,7 +45,7 @@ export const StepShots: React.FC<{ routeId: string; index: number }> = ({ routeI
         <li key={s.id}>
           <button
             onClick={() => openShot(s.id)}
-            aria-label={`放大：${s.caption}`}
+            aria-label={ui.enlarge(t(s.caption))}
             className={`group w-full text-left ${single ? 'flex items-center gap-3' : 'block'}`}
           >
             <MarkedShot
@@ -52,7 +54,7 @@ export const StepShots: React.FC<{ routeId: string; index: number }> = ({ routeI
             />
             <span className="mt-1 flex gap-1.5 text-sm font-bold leading-snug lg:text-base lg:leading-snug">
               {!single && <span className="font-num font-extrabold text-mute">{i + 1}</span>}
-              <span>{s.caption}</span>
+              <span>{t(s.caption)}</span>
             </span>
           </button>
         </li>
@@ -64,6 +66,7 @@ export const StepShots: React.FC<{ routeId: string; index: number }> = ({ routeI
 /** 放大图：盖在地图上，右侧指令和下一步按钮照常可用 */
 export const ShotViewer: React.FC = () => {
   const state = useAtlasStore();
+  const { ui, t } = useI18n();
   const { shotId, openShot, closeShot, openVideoAt, currentStepIndex } = state;
   const shots = shotsFor(selectCurrent(state).route.id, currentStepIndex);
   const i = shots.findIndex((s) => s.id === shotId);
@@ -74,21 +77,21 @@ export const ShotViewer: React.FC = () => {
     <div className="absolute inset-0 z-10 flex flex-col bg-ink">
       <button
         onClick={closeShot}
-        aria-label="回到地图"
+        aria-label={ui.backToMap}
         className="flex min-h-0 flex-1 cursor-zoom-out items-center justify-center [container-type:size]"
       >
         <MarkedShot shot={shot} className="w-[min(100cqw,calc(100cqh*16/9))]" />
       </button>
       <div className="flex shrink-0 items-center gap-1 pl-3 lg:min-h-16 lg:pl-5">
         <div className="min-w-0 flex-1 py-1">
-          <p className="text-base font-black leading-snug lg:text-2xl">{shot.caption}</p>
+          <p className="text-base font-black leading-snug lg:text-2xl">{t(shot.caption)}</p>
           <button
             onClick={() => openVideoAt(shot.t, shot.video)}
             className="flex items-center gap-1.5 py-1 text-sm font-bold text-mute hover:text-bone"
           >
             <Play className="size-3.5 shrink-0 fill-current" />
-            <span className="underline underline-offset-4">看这一段</span>
-            <span className="truncate">画面来自 {shot.video.author}</span>
+            <span className="underline underline-offset-4">{ui.watchThis}</span>
+            <span className="truncate">{ui.shotBy(shot.video.author)}</span>
           </button>
         </div>
         {shots.length > 1 && (
@@ -96,7 +99,7 @@ export const ShotViewer: React.FC = () => {
             <button
               onClick={() => openShot(shots[i - 1].id)}
               disabled={i === 0}
-              aria-label="上一张"
+              aria-label={ui.prevShot}
               className="flex size-11 items-center justify-center rounded-md hover:bg-panel disabled:text-line"
             >
               <ChevronLeft className="size-7" strokeWidth={3} />
@@ -104,7 +107,7 @@ export const ShotViewer: React.FC = () => {
             <button
               onClick={() => openShot(shots[i + 1].id)}
               disabled={i === shots.length - 1}
-              aria-label="下一张"
+              aria-label={ui.nextShot}
               className="flex size-11 items-center justify-center rounded-md hover:bg-panel disabled:text-line"
             >
               <ChevronRight className="size-7" strokeWidth={3} />
@@ -113,7 +116,7 @@ export const ShotViewer: React.FC = () => {
         )}
         <button
           onClick={closeShot}
-          aria-label="关闭大图"
+          aria-label={ui.closeShot}
           className="mr-1 flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-panel"
         >
           <X className="size-6" />

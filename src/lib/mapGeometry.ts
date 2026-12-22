@@ -157,7 +157,11 @@ export function clipWidth(text: string, max: number): string {
     if (textWidth(out + ch, 1) > max - 0.6) break;
     out += ch;
   }
-  return `${out.trimEnd()}…`;
+  // 拉丁文字不在单词中间断开，也不留下悬空的连接词
+  if (/[\w'’]$/.test(out) && /^[\w'’]/.test(text.slice(out.length))) out = out.replace(/(\s)\S+$/, '$1');
+  out = out.replace(/(?:\s+(?:and|or|of|by|in|on|to|the|with|from|behind))?\s*$/i, '');
+  // 停在逗号处，前半句本身就完整
+  return /,$/.test(out) ? out.slice(0, -1) : `${out.replace(/[\s+&/-]+$/, '')}…`;
 }
 
 function overlap(a: Rect, b: Rect): number {

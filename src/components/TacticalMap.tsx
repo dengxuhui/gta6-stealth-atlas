@@ -21,9 +21,11 @@ import {
   type Pt,
   type Rect,
 } from '../lib/mapGeometry';
-import { enemyNumber, floorName, floorRank, stripParens } from '../lib/text';
+import { useI18n } from '../i18n';
+import { enemyNumber, floorRank, stripParens, zoneName } from '../lib/text';
 import { BlipMark, PhotoMark, PlayerArrow, POI_GLYPH } from './Blip';
 import { FloorPlan } from './FloorPlan';
+import { MapLegend } from './MapLegend';
 
 const INK = '#15131b';
 const MAX_ZOOM = 5;
@@ -62,6 +64,7 @@ export const TacticalMap: React.FC = () => {
   const state = useAtlasStore();
   const { selectedFloorId, currentStepIndex, showAll, selectFloor, goToStep, setShowAll, setPlaying, openShot } =
     state;
+  const { lang, ui, t, name } = useI18n();
   const { loc, route } = selectCurrent(state);
   const floor = loc.floors.find((f) => f.id === selectedFloorId) ?? loc.floors[0];
 
@@ -324,15 +327,19 @@ export const TacticalMap: React.FC = () => {
     o: { must: boolean; bg: string; fg: string; size?: number }
   ) => requests.push({ id, x, y, r, text, size: o.size ?? fs, must: o.must, bg: o.bg, fg: o.fg });
 
-  const maxEm = compact ? 9 : 12;
+  // 拉丁字母的名字天生更长，多给一点宽度
+  const maxEm = (compact ? 9 : 12) + (lang === 'zh' ? 0 : 3);
+  const short = (label: string) => clipWidth(t(stripParens(label)), maxEm);
   if (goalAt) {
     const text = goalPoi
-      ? clipWidth(stripParens(goalPoi.label), maxEm)
+      ? short(goalPoi.label)
       : goalEnemy
-        ? `放倒 ${enemyNumber(goalEnemy.label) ? `#${enemyNumber(goalEnemy.label)}` : clipWidth(stripParens(goalEnemy.label), maxEm)}`
+        ? ui.takeDown(
+            enemyNumber(goalEnemy.label) ? `#${enemyNumber(goalEnemy.label)}` : short(goalEnemy.label)
+          )
         : isExit
-          ? '撤到这里'
-          : '走到这里';
+          ? ui.exitHere
+          : ui.goHere;
     add('goal', P(...goalAt), R + 8, text, {
       must: true,
       bg: TONE_COLOR[goalTone],
@@ -341,7 +348,7 @@ export const TacticalMap: React.FC = () => {
     });
   }
   if (startPt) {
-    add('start', P(...startPt), R + 3, isVeryFirst ? '从这里开始' : drawStep ? '你在这' : '到达本层', {
+    add('start', P(...startPt), R + 3, isVeryFirst ? ui.startHere : drawStep ? ui.youAreHere : ui.arriveHere, {
       must: true,
       bg: '#ffffff',
       fg: INK,
@@ -349,7 +356,7 @@ export const TacticalMap: React.FC = () => {
     });
   }
   if (targetPoi && targetPoi !== goalPoi) {
-    add('tpoi', P(targetPoi.x, targetPoi.y), R + 5, clipWidth(stripParens(targetPoi.label), maxEm), {
+    add('tpoi', P(targetPoi.x, targetPoi.y), R + 5, short(targetPoi.label), {
       must: true,
       bg: TONE_COLOR[POI_TONE[targetPoi.type]],
       fg: INK,
@@ -357,7 +364,7 @@ export const TacticalMap: React.FC = () => {
   }
   for (const p of visiblePois) {
     if (isTargetPoi(p) || !isKeyPoi(p)) continue;
-    add(`poi-${p.id}`, P(p.x, p.y), R, clipWidth(stripParens(p.label), maxEm), {
+    add(`poi-${p.id}`, P(p.x, p.y), R, short(p.label), {
       must: false,
       bg: 'rgba(21,19,27,.86)',
       fg: '#f6f0e4',
@@ -367,7 +374,7 @@ export const TacticalMap: React.FC = () => {
   // 没编号的敌人只能靠名字对应，目标必须写出来
   for (const e of aliveEnemies) {
     if (!isTarget(e) || e === goalEnemy || enemyNumber(e.label)) continue;
-    add(`en-${e.id}`, P(e.x, e.y), R + 4, clipWidth(stripParens(e.label), maxEm), {
+    add(`en-${e.id}`, P(e.x, e.y), R + 4, short(e.label), {
       must: false,
       bg: TONE_COLOR.danger,
       fg: INK,
@@ -400,7 +407,7 @@ export const TacticalMap: React.FC = () => {
       hard.filter((r) => x + R > r.x && x - R < r.x + r.w && y + R > r.y && y - R < r.y + r.h).length * 10 +
       routeSamples.filter((s) => dist(s, [x, y]) < R + 5).length;
     const [x, y] = spots.reduce((best, s) => (cost(s) < cost(best) ? s : best));
-    photos.push({ id: shot.id, caption: shot.caption, x, y });
+    photos.push({ id: shot.id, caption: t(shot.caption), x, y });
     hard.push(box([x, y], R));
   }
 
@@ -409,7 +416,7 @@ export const TacticalMap: React.FC = () => {
 
   /* 区域名：只在放得下、不挡东西时出现 */
   const zoneNames = floor.zones.flatMap((z) => {
-    const text = stripParens(z.label).split(/\s*·\s*/)[0];
+    const text = t(zoneName(z.label));
     const [ax, ay] = P(z.x, z.y);
     const [bx, by] = P(z.x + z.w, z.y + z.h);
     const size = compact ? 12 : 14;
@@ -438,6 +445,8 @@ export const TacticalMap: React.FC = () => {
   /* ---------- 控件 ---------- */
   const floors = [...loc.floors].sort((a, b) => floorRank(a.id) - floorRank(b.id));
   const astray = moved || (!!step && (showAll || !onStepFloor));
+  /** 楼层、缩放、看全图之外还放得下一整行图例 */
+  const roomy = view.w >= 780 + (floors.length > 1 ? floors.length * 66 : 0);
   const recenter = () => {
     setShowAll(false);
     glideTo(home, 320);
@@ -462,8 +471,8 @@ export const TacticalMap: React.FC = () => {
           role="img"
           aria-label={
             step
-              ? `${loc.name.zh}第 ${currentStepIndex + 1} 步路线图：${step.title}`
-              : `${loc.name.zh}全程路线图`
+              ? ui.mapStep(name(loc), currentStepIndex + 1, t(step.title))
+              : ui.mapWhole(name(loc))
           }
         >
           <g
@@ -669,7 +678,7 @@ export const TacticalMap: React.FC = () => {
               className="cursor-pointer"
               onClick={() => openShot(p.id)}
             >
-              <title>{`看实景：${p.caption}`}</title>
+              <title>{ui.photo(p.caption)}</title>
               <circle r={22} fill="transparent" />
               <PhotoMark r={R} />
             </g>
@@ -712,28 +721,31 @@ export const TacticalMap: React.FC = () => {
                   }`}
                 >
                   {step?.floor === f.id && !active && <span className="size-2 rounded-full bg-go" />}
-                  {floorName(f.id)}
+                  {ui.floor(f.id)}
                 </button>
               );
             })}
           </div>
         )}
-        <span className="pointer-events-none! flex-1" />
+        <span className="pointer-events-none! flex flex-1 items-stretch justify-center">
+          {roomy && <MapLegend inline />}
+        </span>
+        {!roomy && <MapLegend inline={false} />}
         {(step || moved) && (
           <button
             onClick={() => (astray ? recenter() : setShowAll(true))}
-            className={`rounded-md px-4 text-sm font-black lg:text-base ${
+            className={`whitespace-nowrap rounded-md px-3 text-sm font-black sm:px-4 lg:text-base ${
               astray ? 'bg-go text-ink' : 'bg-panel text-bone hover:bg-line'
             }`}
           >
-            {!step ? '复位' : astray ? '回到这一步' : '看全图'}
+            {!step ? ui.reset : astray ? ui.backToStep : ui.overview}
           </button>
         )}
         <div className="hidden overflow-hidden rounded-md sm:flex">
-          <button onClick={() => zoomButton(1 / 1.4)} aria-label="缩小" className="map-btn">
+          <button onClick={() => zoomButton(1 / 1.4)} aria-label={ui.zoomOut} className="map-btn">
             <Minus className="size-5" />
           </button>
-          <button onClick={() => zoomButton(1.4)} aria-label="放大" className="map-btn">
+          <button onClick={() => zoomButton(1.4)} aria-label={ui.zoomIn} className="map-btn">
             <Plus className="size-5" />
           </button>
         </div>

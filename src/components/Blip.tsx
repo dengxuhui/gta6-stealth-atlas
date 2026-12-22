@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ACTION_META,
+  ACTION_TONE,
   TONE_COLOR,
   type PoiType,
   type StepActionType,
@@ -151,7 +151,7 @@ export const ActionBlip: React.FC<{ action: StepActionType; size: number; onGo?:
   size,
   onGo,
 }) => {
-  const { tone } = ACTION_META[action];
+  const tone = ACTION_TONE[action];
   return (
     <Blip
       glyph={ACTION_GLYPH[action]}

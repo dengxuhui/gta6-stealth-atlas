@@ -66,12 +66,17 @@ Open `storyboard.jpg` and `dense_minimap_grid.jpg` directly via `read_file` and 
 - Follow the `TacticalLocation` interface in `src/types/tactical.ts`.
 - Keep each floor's coordinate space `width: 1100, height: 700`.
 - Use GTA 6 radar zone kinds (`indoor`, `restricted`, `outdoor`, `road`, `water`, `grass`) and authentic POI types (`entry`, `entry_lockpick`, `safe`, `camera`, `security_panel`, `loot_weapon`, `loot_valuable`, `body_hide`, `stairs`, `vehicle_extract`).
+- Write guide data in Chinese, then add the English for every new or changed string to `src/i18n/content/en.json` (key = the exact Chinese text on screen). Run `pnpm i18n:check` to list what is missing. English conventions:
+  - Keep every number, code, direction and `#n` from the Chinese.
+  - Step titles are short imperative phrases with no final period. Tips are full sentences; the UI splits them after `.`, `!` or `?`, so avoid abbreviations such as "vs." or "No. 1" mid-sentence.
+  - Rewards read `Main item (note)`, with parentheses only around the note.
+  - Map labels (POIs, zones, enemies) stay within about 25 characters.
 - Never commit anything under `cache/` or `.env` (already gitignored).
 
 ## Stage 5: Verify, Deploy & Push
 
 ```bash
-pnpm exec tsc --noEmit && pnpm build
+pnpm i18n:check && pnpm build
 npx --yes wrangler@4.176.0 pages deploy dist --project-name gta6-stealth-atlas --branch main --commit-dirty=true
 git add -A && git commit -m "feat: add 1:1 stealth guide for <Location Name>" && git push origin main
 ```

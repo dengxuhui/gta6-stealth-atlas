@@ -1,8 +1,9 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import { selectCurrent, useAtlasStore } from '../store/useAtlasStore';
+import { useI18n } from '../i18n';
 import {
-  CATEGORY_META,
+  CATEGORIES,
   type BlueprintZone,
   type LocationCategory,
   type TacticalLocation,
@@ -10,8 +11,7 @@ import {
 import { parseSafe, stripParens } from '../lib/text';
 import { floorBounds } from '../lib/mapGeometry';
 import { DuskScene } from './DuskScene';
-
-const CATEGORIES = Object.keys(CATEGORY_META) as LocationCategory[];
+import { LanguageSelect } from './LanguageSelect';
 
 const THUMB_FILL: Record<BlueprintZone['kind'], string> = {
   indoor: '#c7b88d',
@@ -48,19 +48,12 @@ const PlanThumb: React.FC<{ loc: TacticalLocation }> = memo(({ loc }) => {
   );
 });
 
-function placeName(loc: TacticalLocation): string {
-  const place = loc.region.match(/（([^）]+)）/)?.[1] ?? loc.region;
-  return place.split(/\s*[·，]\s*/)[0];
-}
-
 /** 帮派据点按帮派归类；店铺、银行和搜索结果数量少又分散，直接平铺 */
-function groupTargets(list: TacticalLocation[], byGang: boolean): [string, TacticalLocation[]][] {
-  if (!byGang) return list.length ? [['', list]] : [];
+function groupTargets(list: TacticalLocation[], gangOf?: (l: TacticalLocation) => string): [string, TacticalLocation[]][] {
+  if (!gangOf) return list.length ? [['', list]] : [];
   const groups = new Map<string, TacticalLocation[]>();
   for (const l of list) {
-    const name = l.faction.startsWith('独立犯罪团伙')
-      ? '独立团伙'
-      : (l.faction.match(/（(.+)）/)?.[1] ?? l.faction);
+    const name = gangOf(l);
     groups.set(name, [...(groups.get(name) ?? []), l]);
   }
   return [...groups];
@@ -69,6 +62,12 @@ function groupTargets(list: TacticalLocation[], byGang: boolean): [string, Tacti
 export const TargetPicker: React.FC = () => {
   const state = useAtlasStore();
   const { locations, completedIds, selectLocation, setPickerOpen } = state;
+  const { lang, ui, name, region } = useI18n();
+  const placeName = (l: TacticalLocation) => region(l).split(/\s*[·，]\s*/)[0];
+  const gangName = (l: TacticalLocation) => {
+    if (l.faction.startsWith('独立犯罪团伙')) return ui.independents;
+    return lang === 'zh' ? (l.faction.match(/（(.+)）/)?.[1] ?? l.faction) : stripParens(l.faction);
+  };
   const { loc: current } = selectCurrent(state);
   const [cat, setCat] = useState<LocationCategory>(current.category);
   const [query, setQuery] = useState('');
@@ -91,20 +90,23 @@ export const TargetPicker: React.FC = () => {
   return (
     <div
       role="dialog"
-      aria-label="选择目标"
+      aria-label={ui.pickTarget}
       className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-ink"
     >
       <div className="relative h-36 overflow-hidden sm:h-48">
         <DuskScene className="absolute inset-0 h-full w-full" />
         <div className="relative mx-auto flex h-full max-w-6xl items-start justify-between px-4 pt-5 sm:pt-9 lg:px-6">
-          <h1 className="font-display text-5xl leading-none text-white sm:text-7xl">今晚动哪家？</h1>
-          <button
-            onClick={() => setPickerOpen(false)}
-            aria-label={`返回${current.name.zh}`}
-            className="flex size-11 items-center justify-center rounded-md bg-ink text-bone hover:bg-panel"
-          >
-            <X className="size-6" />
-          </button>
+          <h1 className="font-display text-5xl leading-none text-white sm:text-7xl">{ui.pickTitle}</h1>
+          <div className="flex shrink-0 gap-2">
+            <LanguageSelect className="h-11 rounded-md bg-ink text-bone hover:bg-panel" />
+            <button
+              onClick={() => setPickerOpen(false)}
+              aria-label={ui.backTo(name(current))}
+              className="flex size-11 items-center justify-center rounded-md bg-ink text-bone hover:bg-panel"
+            >
+              <X className="size-6" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -116,7 +118,7 @@ export const TargetPicker: React.FC = () => {
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜店名、帮派、地区"
+              placeholder={ui.search}
               className="h-12 w-full rounded-md bg-panel pl-10 pr-3 text-base font-bold text-bone outline-2 outline-transparent placeholder:font-normal placeholder:text-mute focus:outline-go"
             />
           </label>
@@ -135,7 +137,7 @@ export const TargetPicker: React.FC = () => {
                     active ? 'bg-bone text-ink' : 'text-mute hover:bg-panel hover:text-bone'
                   }`}
                 >
-                  {CATEGORY_META[c].label}{' '}
+                  {ui.category[c]}{' '}
                   <span className="font-num text-lg font-bold">
                     {doneIn(c)}/{locations.filter((l) => l.category === c).length}
                   </span>
@@ -149,12 +151,12 @@ export const TargetPicker: React.FC = () => {
       <div className="mx-auto max-w-6xl px-4 pb-16 lg:px-6">
         {hits.length === 0 && (
           <p className="py-16 text-lg text-mute">
-            没找到「{query.trim()}」。换个店名、帮派或地区试试，中英文都可以搜。
+            {ui.noHits(query.trim())}
           </p>
         )}
-        {groupTargets(hits, !q && cat === 'gang_hideout').map(([name, list]) => (
-          <section key={name} className="pt-7">
-            {name && <h2 className="mb-2 text-xl font-black text-go">{name}</h2>}
+        {groupTargets(hits, !q && cat === 'gang_hideout' ? gangName : undefined).map(([gang, list]) => (
+          <section key={gang} className="pt-7">
+            {gang && <h2 className="mb-2 text-xl font-black text-go">{gang}</h2>}
             <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((l) => {
                 const done = completedIds.includes(l.id);
@@ -174,19 +176,21 @@ export const TargetPicker: React.FC = () => {
                             done ? 'text-mute' : 'text-bone'
                           }`}
                         >
-                          {l.name.zh}
+                          {name(l)}
                         </span>
-                        <span className="mt-0.5 block truncate text-sm text-mute">{stripParens(l.name.en)}</span>
+                        {lang === 'zh' && (
+                          <span className="mt-0.5 block truncate text-sm text-mute">{stripParens(l.name.en)}</span>
+                        )}
                         <span className="block text-sm text-mute">
                           {placeName(l)}
-                          <span className="ml-2 text-go" aria-label={`难度 ${l.difficulty}，满分 5`}>
+                          <span className="ml-2 text-go" aria-label={ui.difficulty(l.difficulty)}>
                             {'★'.repeat(l.difficulty)}
                           </span>
                           {code && <span className="ml-2 font-bold text-take">{code}</span>}
                         </span>
                       </span>
                       {done && (
-                        <Check className="size-7 shrink-0 text-take" strokeWidth={3.5} aria-label="已清剿" />
+                        <Check className="size-7 shrink-0 text-take" strokeWidth={3.5} aria-label={ui.isCleared} />
                       )}
                     </button>
                   </li>

@@ -8,6 +8,9 @@ const STORAGE_SESSION_KEY = 'gta6_atlas_session_v1';
 /** 行动前的简报页 */
 export const BRIEFING = -1;
 
+/** 预演时每一步停留多久 */
+export const PREVIEW_STEP_MS = 3600;
+
 function readJson(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null');
