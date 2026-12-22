@@ -1,48 +1,88 @@
-import { useEffect, useState } from 'react';
-import { TacticalMapViewer } from './components/TacticalMapViewer';
-import { LocationSidebar } from './components/LocationSidebar';
-import { StepPanel } from './components/StepPanel';
+import { useEffect } from 'react';
+import { GuideBar, GuidePanel } from './components/GuidePanel';
+import { TacticalMap } from './components/TacticalMap';
+import { TargetPicker } from './components/TargetPicker';
 import { VideoDrawer } from './components/VideoDrawer';
+import { useWakeLock } from './lib/useWakeLock';
+import { BRIEFING, selectCurrent, useAtlasStore } from './store/useAtlasStore';
 
-export function App() {
-  const [pickerOpen, setPickerOpen] = useState(false);
+const PREVIEW_STEP_MS = 3600;
 
-  // Cmd/Ctrl+K opens location picker; Esc closes it
+function useKeyboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const s = useAtlasStore.getState();
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPickerOpen((v) => !v);
-      } else if (e.key === 'Escape') {
-        setPickerOpen(false);
+        s.setPickerOpen(!s.pickerOpen);
+        return;
       }
+      if (e.key === 'Escape') {
+        if (s.pickerOpen) s.setPickerOpen(false);
+        else s.closeVideo();
+        return;
+      }
+      if (s.pickerOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight') s.advance(1);
+      else if (e.key === 'ArrowLeft') s.advance(-1);
+      else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        s.advance(1);
+      } else if (e.key.toLowerCase() === 'm') s.setShowAll(!s.showAll);
+    };
+    // 鼠标点过的按钮会留住焦点，之后按空格会重复触发它而不是「下一步」
+    const onClick = (e: MouseEvent) => {
+      if (e.detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('click', onClick);
+    };
   }, []);
+}
+
+/** 预演：逐步播放，播完回到简报 */
+function usePreview() {
+  const { isPlaying, currentStepIndex, goToStep, setPlaying } = useAtlasStore();
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = window.setTimeout(() => {
+      const { route } = selectCurrent(useAtlasStore.getState());
+      if (currentStepIndex + 1 < route.steps.length) goToStep(currentStepIndex + 1);
+      else {
+        setPlaying(false);
+        goToStep(BRIEFING);
+      }
+    }, PREVIEW_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, currentStepIndex, goToStep, setPlaying]);
+}
+
+export function App() {
+  const pickerOpen = useAtlasStore((s) => s.pickerOpen);
+  const inAction = useAtlasStore((s) => s.currentStepIndex > BRIEFING && !s.pickerOpen);
+  useKeyboard();
+  usePreview();
+  useWakeLock(inAction);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden gta-map-bg text-slate-100 select-none flex flex-col">
-      {/* Subtle 2px Vice City sunset top hairline */}
-      <div className="h-[2px] w-full vice-gradient-bar shrink-0 z-50" />
-
-      {/* Main Map Area (top HUD + unobstructed centered radar canvas) */}
-      <div className="flex-1 min-h-0 flex flex-col relative">
-        <TacticalMapViewer
-          pickerOpen={pickerOpen}
-          onTogglePicker={() => setPickerOpen((v) => !v)}
-        />
+    <>
+      <div className="guide-layout" inert={pickerOpen}>
+        <div className="[grid-area:bar]">
+          <GuideBar />
+        </div>
+        <div className="relative min-h-0 min-w-0 [grid-area:map]">
+          <TacticalMap />
+          <VideoDrawer />
+        </div>
+        <main className="min-h-0 min-w-0 [grid-area:panel]">
+          <GuidePanel />
+        </main>
       </div>
-
-      {/* Bottom Floating-Style Mission Dock + Prep Loadout (zero overlap with map!) */}
-      <StepPanel />
-
-      {/* Floating Location & Category Command Drawer (on-demand) */}
-      {pickerOpen && <LocationSidebar onClose={() => setPickerOpen(false)} />}
-
-      {/* Floating Picture-in-Picture Video Drawer */}
-      <VideoDrawer />
-    </div>
+      {pickerOpen && <TargetPicker />}
+    </>
   );
 }
 

@@ -148,89 +148,58 @@ export interface TacticalLocation {
   routes: TacticalRoute[];
 }
 
-export const CATEGORY_META: Record<
-  LocationCategory,
-  { label: string; totalCount: number; color: string; badgeClass: string }
-> = {
-  gang_hideout: {
-    label: '帮派作业点',
-    totalCount: 40,
-    color: '#f59e0b',
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  },
-  payday_loan: {
-    label: '发薪日贷款店',
-    totalCount: 7,
-    color: '#10b981',
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  },
-  jewelry_store: {
-    label: '珠宝店/当铺',
-    totalCount: 35,
-    color: '#ec4899',
-    badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-500/30',
-  },
-  small_bank: {
-    label: '小型银行差事',
-    totalCount: 14,
-    color: '#38bdf8',
-    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  },
-  major_bank: {
-    label: '大型银行/金库',
-    totalCount: 8,
-    color: '#a855f7',
-    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
-  },
+export const CATEGORY_META: Record<LocationCategory, { label: string; unit: string }> = {
+  gang_hideout: { label: '帮派据点', unit: '处' },
+  payday_loan: { label: '贷款店', unit: '家' },
+  jewelry_store: { label: '珠宝店 / 当铺', unit: '家' },
+  small_bank: { label: '小银行', unit: '家' },
+  major_bank: { label: '大银行 / 金库', unit: '家' },
 };
 
-export const ROUTE_STYLE_META: Record<
-  RouteStyle,
-  { label: string; shortLabel: string; color: string; pillClass: string }
-> = {
-  melee_ghost: {
-    label: '纯近战/刀杀幽灵流',
-    shortLabel: '近战刀杀',
-    color: '#22d3ee',
-    pillClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
-  },
-  silenced_precision: {
-    label: '消音精准速清流',
-    shortLabel: '消音精准',
-    color: '#a855f7',
-    pillClass: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
-  },
-  duo_sync: {
-    label: '双主角协同双杀流',
-    shortLabel: '双人协同',
-    color: '#f43f5e',
-    pillClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
-  },
-  cheese_creative: {
-    label: '道具/地形逃课流',
-    shortLabel: '逃课流',
-    color: '#f59e0b',
-    pillClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  },
-  loud_speedrun: {
-    label: '强攻速刷流',
-    shortLabel: '强攻速刷',
-    color: '#ef4444',
-    pillClass: 'bg-red-500/15 text-red-300 border-red-500/40',
-  },
+export const ROUTE_STYLE_META: Record<RouteStyle, { label: string }> = {
+  melee_ghost: { label: '近身无声' },
+  silenced_precision: { label: '消音清场' },
+  duo_sync: { label: '双人配合' },
+  cheese_creative: { label: '取巧逃课' },
+  loud_speedrun: { label: '强攻速刷' },
 };
 
-export const ACTION_META: Record<
-  StepActionType,
-  { label: string; color: string; icon: string }
-> = {
-  entry: { label: '潜入起点', color: '#38bdf8', icon: '🚪' },
-  move: { label: '隐蔽移动', color: '#94a3b8', icon: '👣' },
-  melee_kill: { label: '近战刀杀/勒晕', color: '#22d3ee', icon: '🔪' },
-  silenced_kill: { label: '消音爆头', color: '#c084fc', icon: '🔇' },
-  whistle_lure: { label: '口哨引怪击倒', color: '#f59e0b', icon: '😗' },
-  disable_security: { label: '关闭安保/监控', color: '#fb7185', icon: '🔌' },
-  loot: { label: '搜刮关键物资', color: '#fbbf24', icon: '💎' },
-  crack_safe: { label: '开启保险箱', color: '#34d399', icon: '🔐' },
-  extract: { label: '无声撤离', color: '#4ade80', icon: '🚗' },
+/**
+ * 全站唯一的一套语义色，沿用 GTA 任务提示的习惯：
+ * go 黄 = 往这走，danger 红 = 威胁，take 绿 = 拿走，leave 蓝 = 撤离。
+ * 文字、地图标注、图标都从这里取色，玩家只需要记一次。
+ */
+export type Tone = 'go' | 'danger' | 'take' | 'leave';
+
+export const TONE_COLOR: Record<Tone, string> = {
+  go: '#ffd02e',
+  danger: '#ff5b4d',
+  take: '#5fe08a',
+  leave: '#63bcff',
+};
+
+/** verb 是玩家余光扫到的第一个词，必须短 */
+export const ACTION_META: Record<StepActionType, { verb: string; tone: Tone }> = {
+  entry: { verb: '潜入', tone: 'go' },
+  move: { verb: '移动', tone: 'go' },
+  melee_kill: { verb: '近身放倒', tone: 'danger' },
+  silenced_kill: { verb: '消音击杀', tone: 'danger' },
+  whistle_lure: { verb: '引出来杀', tone: 'danger' },
+  disable_security: { verb: '关掉安保', tone: 'danger' },
+  loot: { verb: '拿东西', tone: 'take' },
+  crack_safe: { verb: '开保险箱', tone: 'take' },
+  extract: { verb: '撤离', tone: 'leave' },
+};
+
+export const POI_TONE: Record<PoiType, Tone> = {
+  entry: 'go',
+  entry_lockpick: 'go',
+  stairs: 'go',
+  body_hide: 'go',
+  camera: 'danger',
+  security_panel: 'danger',
+  safe: 'take',
+  loot_weapon: 'take',
+  loot_valuable: 'take',
+  vehicle_extract: 'leave',
 };

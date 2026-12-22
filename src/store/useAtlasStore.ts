@@ -1,176 +1,186 @@
 import { create } from 'zustand';
 import { SEED_LOCATIONS } from '../data/locations';
-import type { TacticalLocation } from '../types/tactical';
+import type { TacticalLocation, TacticalRoute } from '../types/tactical';
 
 const STORAGE_COMPLETED_KEY = 'gta6_atlas_completed_v1';
+const STORAGE_SESSION_KEY = 'gta6_atlas_session_v1';
 
-function loadCompletedIds(): string[] {
+/** 行动前的简报页 */
+export const BRIEFING = -1;
+
+function readJson(key: string): unknown {
   try {
-    const raw = localStorage.getItem(STORAGE_COMPLETED_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
   } catch {
-    return [];
+    return null;
   }
 }
 
-export interface MapLayerFlags {
-  fov: boolean;
-  patrol: boolean;
-  pois: boolean;
-  allPaths: boolean;
-  labels: boolean;
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // 隐私模式下存不了就算了，不影响当次使用
+  }
+}
+
+function loadCompletedIds(): string[] {
+  const parsed = readJson(STORAGE_COMPLETED_KEY);
+  return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+}
+
+interface Session {
+  locationId: string;
+  routeId: string;
+  step: number;
+}
+
+/** 手机切去别的 App 再回来时页面常被重载，所以记住打到哪一步 */
+function loadSession(): Session | null {
+  const s = readJson(STORAGE_SESSION_KEY) as Partial<Session> | null;
+  const loc = SEED_LOCATIONS.find((l) => l.id === s?.locationId);
+  const route = loc?.routes.find((r) => r.id === s?.routeId);
+  if (!loc || !route || !Number.isInteger(s?.step)) return null;
+  const step = Math.max(BRIEFING, Math.min(s?.step as number, route.steps.length));
+  return { locationId: loc.id, routeId: route.id, step };
+}
+
+function floorForStep(loc: TacticalLocation, route: TacticalRoute, step: number): string {
+  const s = route.steps[Math.max(0, Math.min(step, route.steps.length - 1))];
+  return s?.floor ?? loc.floors[0].id;
 }
 
 interface AtlasState {
   locations: TacticalLocation[];
   selectedLocationId: string;
   selectedRouteId: string;
+  /** 地图正在显示的楼层，换步时自动跟随 */
   selectedFloorId: string;
-  /** -1 means full overview of all steps; 0..N-1 focuses a single step */
+  /** -1 = 行动前简报；0..N-1 = 第几步；N = 全部完成 */
   currentStepIndex: number;
+  /** 自动预演整条路线 */
   isPlaying: boolean;
-  layers: MapLayerFlags;
+  /** 地图是否切到全图、全标注 */
+  showAll: boolean;
+  pickerOpen: boolean;
   completedIds: string[];
-  videoDrawerOpen: boolean;
-  videoTimestampSec: number;
+  /** 打开中的实录时间点（秒），null = 未打开 */
+  videoAt: number | null;
 
   selectLocation: (locationId: string) => void;
   selectRoute: (routeId: string) => void;
   selectFloor: (floorId: string) => void;
-  setStepIndex: (index: number) => void;
-  nextStep: () => void;
-  prevStep: () => void;
-  togglePlay: () => void;
-  stopPlay: () => void;
-  toggleLayer: (key: keyof MapLayerFlags) => void;
-  toggleCompleted: (locationId: string) => void;
+  goToStep: (index: number) => void;
+  advance: (delta: 1 | -1) => void;
+  setPlaying: (playing: boolean) => void;
+  setShowAll: (showAll: boolean) => void;
+  setPickerOpen: (open: boolean) => void;
+  setCompleted: (locationId: string, done: boolean) => void;
   openVideoAt: (seconds: number) => void;
   closeVideo: () => void;
 }
 
-const firstLoc = SEED_LOCATIONS[0];
+const session = loadSession();
+const firstLoc = SEED_LOCATIONS.find((l) => l.id === session?.locationId) ?? SEED_LOCATIONS[0];
+const firstRoute = firstLoc.routes.find((r) => r.id === session?.routeId) ?? firstLoc.routes[0];
+const firstStep = session?.step ?? BRIEFING;
 
 export const useAtlasStore = create<AtlasState>((set, get) => ({
   locations: SEED_LOCATIONS,
   selectedLocationId: firstLoc.id,
-  selectedRouteId: firstLoc.routes[0]?.id ?? '',
-  selectedFloorId: firstLoc.floors[0]?.id ?? '1f',
-  currentStepIndex: 0,
+  selectedRouteId: firstRoute.id,
+  selectedFloorId: floorForStep(firstLoc, firstRoute, firstStep),
+  currentStepIndex: firstStep,
   isPlaying: false,
-  layers: {
-    fov: true,
-    patrol: true,
-    pois: true,
-    allPaths: true,
-    labels: true,
-  },
+  showAll: false,
+  pickerOpen: session === null,
   completedIds: loadCompletedIds(),
-  videoDrawerOpen: false,
-  videoTimestampSec: 0,
+  videoAt: null,
 
   selectLocation: (locationId) => {
     const loc = get().locations.find((l) => l.id === locationId);
     if (!loc) return;
-    const firstRoute = loc.routes[0];
-    const firstStepFloor = firstRoute?.steps[0]?.floor ?? loc.floors[0]?.id ?? '1f';
-    set({
-      selectedLocationId: loc.id,
-      selectedRouteId: firstRoute?.id ?? '',
-      selectedFloorId: firstStepFloor,
-      currentStepIndex: 0,
-      isPlaying: false,
-      videoDrawerOpen: false,
-    });
+    set({ selectedLocationId: loc.id, pickerOpen: false });
+    get().selectRoute(loc.routes[0].id);
   },
 
   selectRoute: (routeId) => {
-    const loc = get().locations.find((l) => l.id === get().selectedLocationId);
-    const route = loc?.routes.find((r) => r.id === routeId);
+    const { loc } = selectCurrent(get());
+    const route = loc.routes.find((r) => r.id === routeId);
     if (!route) return;
     set({
       selectedRouteId: route.id,
-      selectedFloorId: route.steps[0]?.floor ?? loc?.floors[0]?.id ?? '1f',
-      currentStepIndex: 0,
+      selectedFloorId: floorForStep(loc, route, 0),
+      currentStepIndex: BRIEFING,
       isPlaying: false,
+      showAll: false,
+      videoAt: null,
     });
   },
 
-  selectFloor: (floorId) => set({ selectedFloorId: floorId }),
+  selectFloor: (floorId) => set({ selectedFloorId: floorId, isPlaying: false }),
 
-  setStepIndex: (index) => {
-    const loc = get().locations.find((l) => l.id === get().selectedLocationId);
-    const route = loc?.routes.find((r) => r.id === get().selectedRouteId);
-    if (!route) return;
-    if (index === -1) {
-      set({ currentStepIndex: -1, isPlaying: false });
-      return;
-    }
-    const clamped = Math.max(0, Math.min(index, route.steps.length - 1));
-    const stepFloor = route.steps[clamped]?.floor;
+  goToStep: (index) => {
+    const { loc, route } = selectCurrent(get());
+    const step = Math.max(BRIEFING, Math.min(index, route.steps.length));
     set({
-      currentStepIndex: clamped,
-      ...(stepFloor ? { selectedFloorId: stepFloor } : {}),
+      currentStepIndex: step,
+      selectedFloorId: floorForStep(loc, route, step),
+      showAll: false,
     });
   },
 
-  nextStep: () => {
-    const { currentStepIndex, locations, selectedLocationId, selectedRouteId } = get();
-    const loc = locations.find((l) => l.id === selectedLocationId);
-    const route = loc?.routes.find((r) => r.id === selectedRouteId);
-    if (!route || route.steps.length === 0) return;
-    const nextIdx = currentStepIndex < route.steps.length - 1 ? currentStepIndex + 1 : 0;
-    const nextFloor = route.steps[nextIdx]?.floor;
+  advance: (delta) => {
+    set({ isPlaying: false });
+    get().goToStep(get().currentStepIndex + delta);
+  },
+
+  setPlaying: (playing) => {
+    if (playing) get().goToStep(0);
+    set({ isPlaying: playing });
+  },
+
+  setShowAll: (showAll) => {
+    const { loc, route } = selectCurrent(get());
     set({
-      currentStepIndex: nextIdx,
-      ...(nextFloor ? { selectedFloorId: nextFloor } : {}),
+      showAll,
+      // 回到当前步骤时，楼层也要一起回来
+      ...(showAll ? {} : { selectedFloorId: floorForStep(loc, route, get().currentStepIndex) }),
     });
   },
 
-  prevStep: () => {
-    const { currentStepIndex, locations, selectedLocationId, selectedRouteId } = get();
-    const loc = locations.find((l) => l.id === selectedLocationId);
-    const route = loc?.routes.find((r) => r.id === selectedRouteId);
-    if (!route || route.steps.length === 0) return;
-    const prevIdx = currentStepIndex > 0 ? currentStepIndex - 1 : route.steps.length - 1;
-    const prevFloor = route.steps[prevIdx]?.floor;
-    set({
-      currentStepIndex: prevIdx,
-      ...(prevFloor ? { selectedFloorId: prevFloor } : {}),
-    });
+  setPickerOpen: (open) => set({ pickerOpen: open, isPlaying: false }),
+
+  setCompleted: (locationId, done) => {
+    const rest = get().completedIds.filter((id) => id !== locationId);
+    set({ completedIds: done ? [...rest, locationId] : rest });
   },
 
-  togglePlay: () => {
-    const { isPlaying, currentStepIndex } = get();
-    if (!isPlaying && currentStepIndex === -1) {
-      set({ currentStepIndex: 0, isPlaying: true });
-    } else {
-      set({ isPlaying: !isPlaying });
-    }
-  },
-
-  stopPlay: () => set({ isPlaying: false }),
-
-  toggleLayer: (key) =>
-    set((state) => ({
-      layers: { ...state.layers, [key]: !state.layers[key] },
-    })),
-
-  toggleCompleted: (locationId) =>
-    set((state) => {
-      const exists = state.completedIds.includes(locationId);
-      const next = exists
-        ? state.completedIds.filter((id) => id !== locationId)
-        : [...state.completedIds, locationId];
-      try {
-        localStorage.setItem(STORAGE_COMPLETED_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return { completedIds: next };
-    }),
-
-  openVideoAt: (seconds) => set({ videoDrawerOpen: true, videoTimestampSec: seconds }),
-  closeVideo: () => set({ videoDrawerOpen: false }),
+  openVideoAt: (seconds) => set({ videoAt: seconds, isPlaying: false }),
+  closeVideo: () => set({ videoAt: null }),
 }));
+
+type Selection = Pick<AtlasState, 'locations' | 'selectedLocationId' | 'selectedRouteId'>;
+
+/** 当前据点与路线；选择器只返回 store 里已有的引用，可直接用于派生 */
+export function selectCurrent(s: Selection): { loc: TacticalLocation; route: TacticalRoute } {
+  const loc = s.locations.find((l) => l.id === s.selectedLocationId) ?? s.locations[0];
+  const route = loc.routes.find((r) => r.id === s.selectedRouteId) ?? loc.routes[0];
+  return { loc, route };
+}
+
+useAtlasStore.subscribe((s, prev) => {
+  if (s.completedIds !== prev.completedIds) writeJson(STORAGE_COMPLETED_KEY, s.completedIds);
+  if (
+    s.selectedLocationId !== prev.selectedLocationId ||
+    s.selectedRouteId !== prev.selectedRouteId ||
+    s.currentStepIndex !== prev.currentStepIndex
+  ) {
+    const value: Session = {
+      locationId: s.selectedLocationId,
+      routeId: s.selectedRouteId,
+      step: s.currentStepIndex,
+    };
+    writeJson(STORAGE_SESSION_KEY, value);
+  }
+});

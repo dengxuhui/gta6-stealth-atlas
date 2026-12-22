@@ -1,75 +1,47 @@
 import React from 'react';
-import { ExternalLink, Video, X } from 'lucide-react';
-import { useAtlasStore } from '../store/useAtlasStore';
+import { X } from 'lucide-react';
+import { selectCurrent, useAtlasStore } from '../store/useAtlasStore';
 
+/** 实录小窗：盖在地图上，不挡文字指令和下一步按钮 */
 export const VideoDrawer: React.FC = () => {
-  const {
-    locations,
-    selectedLocationId,
-    selectedRouteId,
-    videoDrawerOpen,
-    videoTimestampSec,
-    closeVideo,
-  } = useAtlasStore();
+  const state = useAtlasStore();
+  const { videoAt, closeVideo } = state;
+  const src = selectCurrent(state).route.sourceVideo;
+  if (videoAt === null || !src) return null;
 
-  if (!videoDrawerOpen) return null;
-
-  const location = locations.find((l) => l.id === selectedLocationId);
-  const route = location?.routes.find((r) => r.id === selectedRouteId);
-  const src = route?.sourceVideo;
-
-  const embedUrl = src
-    ? src.platform === 'bilibili'
-      ? `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(src.videoId)}&t=${videoTimestampSec}&danmaku=0&autoplay=1`
-      : `https://www.youtube.com/embed/${encodeURIComponent(src.videoId)}?start=${videoTimestampSec}&autoplay=1`
-    : null;
+  const id = encodeURIComponent(src.videoId);
+  const embedUrl =
+    src.platform === 'bilibili'
+      ? `https://player.bilibili.com/player.html?bvid=${id}&t=${videoAt}&danmaku=0&autoplay=1`
+      : `https://www.youtube.com/embed/${id}?start=${videoAt}&autoplay=1`;
 
   return (
-    <div className="fixed top-16 right-4 z-40 w-[340px] sm:w-[440px] bg-[#0b0f18]/96 border border-white/20 shadow-2xl overflow-hidden backdrop-blur-xl">
-      <div className="h-[2px] w-full vice-gradient-bar" />
-      <div className="px-3 py-2 bg-[#121827] border-b border-white/10 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <Video className="w-4 h-4 text-[#ff2e93] shrink-0" />
-          <span className="text-xs font-bold text-white truncate">
-            {src ? `${src.title} (${videoTimestampSec}s)` : '实录视频联动'}
-          </span>
-        </div>
+    <div className="absolute inset-x-0 top-0 z-20 bg-ink shadow-2xl sm:inset-x-auto sm:left-4 sm:top-4 sm:w-[min(560px,calc(100%-2rem))] sm:overflow-hidden sm:rounded-md">
+      <div className="flex items-center justify-between gap-3 pl-3">
+        <a
+          href={src.url}
+          target="_blank"
+          rel="noreferrer"
+          className="truncate text-sm font-bold text-mute underline underline-offset-4 hover:text-bone"
+        >
+          {src.author} 的原视频
+        </a>
         <button
           onClick={closeVideo}
-          className="p-1 text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+          aria-label="关闭视频"
+          className="flex size-11 shrink-0 items-center justify-center text-bone hover:bg-panel"
         >
-          <X className="w-4 h-4" />
+          <X className="size-6" />
         </button>
       </div>
-
-      {embedUrl ? (
-        <div className="aspect-video bg-black">
-          <iframe
-            key={embedUrl}
-            src={embedUrl}
-            className="w-full h-full border-0"
-            allow="autoplay; fullscreen"
-            allowFullScreen
-          />
-        </div>
-      ) : (
-        <div className="p-5 text-xs text-slate-300">该路线暂未关联实录视频片段。</div>
-      )}
-
-      {src && (
-        <div className="px-3 py-2 bg-[#0d121d] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-          <span className="truncate">原作者：{src.author}</span>
-          <a
-            href={src.url}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-1 text-[#2de2e6] hover:text-white shrink-0 font-semibold"
-          >
-            前往原视频
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        </div>
-      )}
+      <iframe
+        key={embedUrl}
+        src={embedUrl}
+        title={src.title}
+        className="block aspect-video w-full border-0 bg-black"
+        allow="autoplay; fullscreen"
+        allowFullScreen
+      />
     </div>
   );
 };

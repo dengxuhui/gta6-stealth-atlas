@@ -1,0 +1,705 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import { selectCurrent, useAtlasStore } from '../store/useAtlasStore';
+import { POI_TONE, TONE_COLOR, type EnemyUnit, type PoiMarker, type Tone } from '../types/tactical';
+import {
+  boundsOf,
+  clipWidth,
+  clampCamera,
+  dist,
+  distToPath,
+  fitCamera,
+  floorBounds,
+  pathLength,
+  placeLabels,
+  sampleAlong,
+  sectorPath,
+  textWidth,
+  type Camera,
+  type LabelRequest,
+  type Pt,
+  type Rect,
+} from '../lib/mapGeometry';
+import { enemyNumber, floorName, floorRank, stripParens } from '../lib/text';
+import { BlipMark, PlayerArrow, POI_GLYPH } from './Blip';
+import { FloorPlan } from './FloorPlan';
+
+const INK = '#15131b';
+const MAX_ZOOM = 5;
+/** 底部控件条的高度：镜头把内容排在它上方，按钮永远不压路线 */
+const DOCK = 56;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const pathD = (pts: Pt[]) => `M${pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}`;
+
+/** 一条带方向的粗路线：深色描边 + 主色 + 沿途箭头 */
+const RouteLine: React.FC<{ pts: Pt[]; width: number; color: string; arrowGap: number }> = ({
+  pts,
+  width,
+  color,
+  arrowGap,
+}) => {
+  const c = width * 0.3;
+  return (
+    <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path d={pathD(pts)} stroke={INK} strokeWidth={width + 6} />
+      <path d={pathD(pts)} stroke={color} strokeWidth={width} />
+      {sampleAlong(pts, arrowGap, 18).map((s, i) => (
+        <path
+          key={i}
+          transform={`translate(${s.x} ${s.y}) rotate(${s.deg})`}
+          d={`M${-c} ${-c * 1.15}L${c * 0.7} 0L${-c} ${c * 1.15}`}
+          stroke={INK}
+          strokeWidth={width * 0.24}
+        />
+      ))}
+    </g>
+  );
+};
+
+export const TacticalMap: React.FC = () => {
+  const state = useAtlasStore();
+  const { selectedFloorId, currentStepIndex, showAll, selectFloor, goToStep, setShowAll, setPlaying } =
+    state;
+  const { loc, route } = selectCurrent(state);
+  const floor = loc.floors.find((f) => f.id === selectedFloorId) ?? loc.floors[0];
+
+  const step = route.steps[currentStepIndex];
+  const nextStep = route.steps[currentStepIndex + 1];
+  /** 聚焦 = 只画当前这一步；简报、完成页和「看全图」都画整条路线 */
+  const focused = !!step && !showAll;
+  const onStepFloor = !step || step.floor === floor.id;
+
+  /* ---------- 视口尺寸（不含底部控件条） ---------- */
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const measure = () => setView({ w: el.clientWidth, h: el.clientHeight - DOCK });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /* ---------- 镜头 ---------- */
+  const home = useMemo<Camera>(() => {
+    const compact = view.w < 560;
+    const pad = compact || view.h < 360 ? { x: 44, y: 38 } : { x: 84, y: 76 };
+    const world = floorBounds(floor);
+    const whole = fitCamera(world, view, compact || view.h < 360 ? { x: 14, y: 22 } : { x: 48, y: 56 }, 3);
+    if (!focused || !step || !onStepFloor) return whole;
+    const pts: Pt[] = [...step.path];
+    for (const e of loc.enemies) {
+      if (e.floor === floor.id && step.targetEnemyIds?.includes(e.id)) pts.push([e.x, e.y]);
+    }
+    for (const p of loc.pois) {
+      if (p.floor === floor.id && p.id === step.targetPoiId) pts.push([p.x, p.y]);
+    }
+    // 不无限放大：保留周围房间，才能和游戏小地图对上位置
+    const near = fitCamera(boundsOf(pts), view, pad, whole.k * 1.9);
+    return near.k < whole.k ? whole : clampCamera(near, world, view, compact || view.h < 360 ? 22 : 56);
+  }, [floor, focused, step, onStepFloor, view, loc]);
+
+  const [cam, setCam] = useState<Camera>(home);
+  const [moved, setMoved] = useState(false);
+  const camRef = useRef(cam);
+  const rafRef = useRef(0);
+  const sceneRef = useRef('');
+
+  const applyCam = (c: Camera) => {
+    camRef.current = c;
+    setCam(c);
+  };
+
+  const glideTo = (to: Camera, ms: number) => {
+    cancelAnimationFrame(rafRef.current);
+    if (ms === 0 || reducedMotion.matches || document.hidden) return applyCam(to);
+    const from = camRef.current;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - t0) / ms);
+      const e = 1 - (1 - t) ** 3;
+      applyCam({
+        cx: from.cx + (to.cx - from.cx) * e,
+        cy: from.cy + (to.cy - from.cy) * e,
+        k: from.k * (to.k / from.k) ** e,
+      });
+      if (t < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  useLayoutEffect(() => {
+    // 同一张平面图内滑过去，保持方位感；换楼层或换据点直接切
+    const scene = `${loc.id}/${floor.id}/${view.w}x${view.h}`;
+    glideTo(home, scene === sceneRef.current ? 520 : 0);
+    sceneRef.current = scene;
+    setMoved(false);
+    return () => cancelAnimationFrame(rafRef.current);
+    // home 已经包含了楼层、步骤和视口的变化
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [home]);
+
+  const zoomAt = (px: number, py: number, factor: number, from = camRef.current) => {
+    const k = Math.max(home.k * 0.4, Math.min(from.k * factor, MAX_ZOOM));
+    const wx = from.cx + (px - view.w / 2) / from.k;
+    const wy = from.cy + (py - view.h / 2) / from.k;
+    return { k, cx: wx - (px - view.w / 2) / k, cy: wy - (py - view.h / 2) / k };
+  };
+
+  const pointers = useRef(new Map<number, Pt>());
+  const localPt = (e: { clientX: number; clientY: number }): Pt => {
+    const r = boxRef.current!.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    pointers.current.set(e.pointerId, localPt(e));
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const prev = pointers.current.get(e.pointerId);
+    if (!prev) return;
+    const now = localPt(e);
+    const svg = e.currentTarget;
+    // 动了 4px 以上才算拖拽，避免吞掉点选
+    if (!svg.hasPointerCapture(e.pointerId)) {
+      if (dist(prev, now) < 4) return;
+      svg.setPointerCapture(e.pointerId);
+    }
+    cancelAnimationFrame(rafRef.current);
+    setMoved(true);
+    const other = [...pointers.current.entries()].find(([id]) => id !== e.pointerId)?.[1];
+    const c = camRef.current;
+    if (other) {
+      const mid: Pt = [(now[0] + other[0]) / 2, (now[1] + other[1]) / 2];
+      const z = zoomAt(mid[0], mid[1], dist(now, other) / Math.max(1, dist(prev, other)));
+      applyCam({ ...z, cx: z.cx - (now[0] - prev[0]) / 2 / z.k, cy: z.cy - (now[1] - prev[1]) / 2 / z.k });
+    } else {
+      applyCam({ ...c, cx: c.cx - (now[0] - prev[0]) / c.k, cy: c.cy - (now[1] - prev[1]) / c.k });
+    }
+    pointers.current.set(e.pointerId, now);
+  };
+  const onPointerEnd = (e: React.PointerEvent) => pointers.current.delete(e.pointerId);
+
+  const wheelRef = useRef<(e: WheelEvent) => void>(() => {});
+  useEffect(() => {
+    wheelRef.current = (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(rafRef.current);
+      const [px, py] = localPt(e);
+      setMoved(true);
+      applyCam(zoomAt(px, py, Math.exp(-e.deltaY * 0.0022)));
+    };
+  });
+  useEffect(() => {
+    const el = boxRef.current;
+    const handler = (e: WheelEvent) => wheelRef.current(e);
+    el?.addEventListener('wheel', handler, { passive: false });
+    return () => el?.removeEventListener('wheel', handler);
+  }, []);
+
+  const zoomButton = (factor: number) => {
+    setMoved(true);
+    glideTo(zoomAt(view.w / 2, view.h / 2, factor), 180);
+  };
+
+  /* ---------- 场景内容（地图单位） ---------- */
+  const scene = useMemo(() => {
+    const enemies = loc.enemies.filter((e) => e.floor === floor.id);
+    const pois = loc.pois.filter((p) => p.floor === floor.id);
+    const downed = new Set(
+      route.steps.slice(0, Math.max(0, currentStepIndex)).flatMap((s) => s.targetEnemyIds ?? [])
+    );
+    const targets = new Set(step?.targetEnemyIds ?? []);
+    const steps = route.steps
+      .map((s, i) => ({ s, i }))
+      .filter(({ s }) => s.floor === floor.id && s.path.length > 1);
+
+    let lit: Set<string> | null = null;
+    if (focused && step && onStepFloor) {
+      const samples = sampleAlong(step.path, 8, 0);
+      lit = new Set(
+        floor.zones
+          .filter((z) => samples.some((p) => p.x > z.x && p.x < z.x + z.w && p.y > z.y && p.y < z.y + z.h))
+          .map((z) => z.id)
+      );
+    }
+    return { enemies, pois, downed, targets, steps, lit };
+  }, [loc, route, floor, currentStepIndex, step, focused, onStepFloor]);
+
+  /* ---------- 投影到屏幕像素 ---------- */
+  const P = (x: number, y: number): Pt => [
+    (x - cam.cx) * cam.k + view.w / 2,
+    (y - cam.cy) * cam.k + view.h / 2,
+  ];
+  const px = (path: Pt[]) => path.map(([x, y]) => P(x, y));
+
+  const compact = view.w < 560;
+  const R = compact ? 12 : 15;
+  const drawStep = focused && onStepFloor ? step : undefined;
+  const goalPt = drawStep?.path[drawStep.path.length - 1];
+  const targetPoi = drawStep && scene.pois.find((p) => p.id === drawStep.targetPoiId);
+  /** 终点旁边的点位就是目的地；数据里显式绑定的目标优先 */
+  const goalPoi: PoiMarker | undefined =
+    goalPt &&
+    (targetPoi && dist([targetPoi.x, targetPoi.y], goalPt) < 26
+      ? targetPoi
+      : scene.pois.find((p) => dist([p.x, p.y], goalPt) < 20));
+
+  /** 终点就是要解决的守卫时，由守卫标记充当终点 */
+  const goalEnemy =
+    goalPt &&
+    !goalPoi &&
+    scene.enemies.find((e) => scene.targets.has(e.id) && dist([e.x, e.y], goalPt) < 26);
+  const isExit =
+    !!drawStep && (drawStep.action === 'extract' || currentStepIndex === route.steps.length - 1);
+  const goalTone: Tone = goalPoi
+    ? POI_TONE[goalPoi.type]
+    : goalEnemy
+      ? 'danger'
+      : isExit
+        ? 'leave'
+        : 'go';
+  const goalAt: Pt | undefined = goalPoi
+    ? [goalPoi.x, goalPoi.y]
+    : goalEnemy
+      ? [goalEnemy.x, goalEnemy.y]
+      : goalPt;
+
+  const firstOnFloor = scene.steps[0];
+  const startPt = drawStep ? drawStep.path[0] : focused ? undefined : firstOnFloor?.s.path[0];
+  const isVeryFirst = drawStep ? currentStepIndex === 0 : firstOnFloor?.i === 0;
+
+  const isTargetPoi = (p: PoiMarker) => p === targetPoi || p === goalPoi;
+  /** 起点上已经有「你」的箭头，同一位置的点位不再重复画 */
+  const visiblePois = scene.pois.filter(
+    (p) => isTargetPoi(p) || !startPt || dist([p.x, p.y], startPt) > 20
+  );
+  const isKeyPoi = (p: PoiMarker) =>
+    !focused || isTargetPoi(p) || (!!drawStep && distToPath([p.x, p.y], drawStep.path) < 16);
+  const aliveEnemies = scene.enemies.filter((e) => !scene.downed.has(e.id));
+  const isTarget = (e: EnemyUnit) => focused && scene.targets.has(e.id);
+
+  /* 全图模式：把每一步的序号放在终点，同位置的依次错开 */
+  const stepNodes: { i: number; x: number; y: number }[] = [];
+  if (!focused) {
+    for (const { s, i } of scene.steps) {
+      let [x, y] = P(...s.path[s.path.length - 1]);
+      const crowded = [
+        ...scene.pois.map((p) => P(p.x, p.y)),
+        ...scene.enemies.map((e) => P(e.x, e.y)),
+      ];
+      if (crowded.some((c) => dist(c, [x, y]) < R * 1.4)) {
+        x += R * 1.15;
+        y -= R * 1.15;
+      }
+      while (stepNodes.some((n) => dist([n.x, n.y], [x, y]) < R * 1.7)) x += R * 1.8;
+      stepNodes.push({ i, x, y });
+    }
+  }
+
+  /* ---------- 标签 ---------- */
+  const fs = compact ? 13 : 15;
+  const requests: (LabelRequest & { bg: string; fg: string })[] = [];
+  const add = (
+    id: string,
+    [x, y]: Pt,
+    r: number,
+    text: string,
+    o: { must: boolean; bg: string; fg: string; size?: number }
+  ) => requests.push({ id, x, y, r, text, size: o.size ?? fs, must: o.must, bg: o.bg, fg: o.fg });
+
+  const maxEm = compact ? 9 : 12;
+  if (goalAt) {
+    const text = goalPoi
+      ? clipWidth(stripParens(goalPoi.label), maxEm)
+      : goalEnemy
+        ? `放倒 ${enemyNumber(goalEnemy.label) ? `#${enemyNumber(goalEnemy.label)}` : clipWidth(stripParens(goalEnemy.label), maxEm)}`
+        : isExit
+          ? '撤到这里'
+          : '走到这里';
+    add('goal', P(...goalAt), R + 8, text, {
+      must: true,
+      bg: TONE_COLOR[goalTone],
+      fg: INK,
+      size: fs + 2,
+    });
+  }
+  if (startPt) {
+    add('start', P(...startPt), R + 3, isVeryFirst ? '从这里开始' : drawStep ? '你在这' : '到达本层', {
+      must: true,
+      bg: '#ffffff',
+      fg: INK,
+      size: fs + (drawStep ? 1 : 0),
+    });
+  }
+  if (targetPoi && targetPoi !== goalPoi) {
+    add('tpoi', P(targetPoi.x, targetPoi.y), R + 5, clipWidth(stripParens(targetPoi.label), maxEm), {
+      must: true,
+      bg: TONE_COLOR[POI_TONE[targetPoi.type]],
+      fg: INK,
+    });
+  }
+  for (const p of visiblePois) {
+    if (isTargetPoi(p) || !isKeyPoi(p)) continue;
+    add(`poi-${p.id}`, P(p.x, p.y), R, clipWidth(stripParens(p.label), maxEm), {
+      must: false,
+      bg: 'rgba(21,19,27,.86)',
+      fg: '#f6f0e4',
+      size: fs - 1,
+    });
+  }
+  // 没编号的敌人只能靠名字对应，目标必须写出来
+  for (const e of aliveEnemies) {
+    if (!isTarget(e) || e === goalEnemy || enemyNumber(e.label)) continue;
+    add(`en-${e.id}`, P(e.x, e.y), R + 4, clipWidth(stripParens(e.label), maxEm), {
+      must: false,
+      bg: TONE_COLOR.danger,
+      fg: INK,
+    });
+  }
+
+  const box = ([x, y]: Pt, r: number): Rect => ({ x: x - r, y: y - r, w: r * 2, h: r * 2 });
+  const hard: Rect[] = [
+    ...visiblePois.filter(isKeyPoi).map((p) => box(P(p.x, p.y), R)),
+    ...aliveEnemies.map((e) => box(P(e.x, e.y), R)),
+    ...stepNodes.map((n) => box([n.x, n.y], R)),
+    ...(startPt ? [box(P(...startPt), R)] : []),
+    ...(goalAt ? [box(P(...goalAt), R)] : []),
+  ];
+  const routeSamples: Pt[] = (drawStep ? [drawStep.path] : focused ? [] : scene.steps.map(({ s }) => s.path))
+    .flatMap((path) => sampleAlong(px(path), 14, 0))
+    .map((s) => [s.x, s.y]);
+  const labels = placeLabels(requests, hard, routeSamples, view);
+  const styleOf = new Map(requests.map((q) => [q.id, q]));
+
+  /* 区域名：只在放得下、不挡东西时出现 */
+  const zoneNames = floor.zones.flatMap((z) => {
+    const text = stripParens(z.label).split(/\s*·\s*/)[0];
+    const [ax, ay] = P(z.x, z.y);
+    const [bx, by] = P(z.x + z.w, z.y + z.h);
+    const size = compact ? 12 : 14;
+    const w = textWidth(text, size);
+    const x1 = Math.max(ax, 0) + 10;
+    const x2 = Math.min(bx, view.w) - 10;
+    const y1 = Math.max(ay, 0) + 8;
+    const y2 = Math.min(by, view.h) - 8;
+    if (x2 - x1 < w || y2 - y1 < size + 4) return [];
+    const spots: Pt[] = [
+      [x1, y1],
+      [x2 - w, y1],
+      [x1, y2 - size],
+      [x2 - w, y2 - size],
+      [(x1 + x2 - w) / 2, (y1 + y2 - size) / 2],
+    ];
+    const blocked = [...labels, ...hard];
+    const spot = spots.find(
+      ([x, y]) =>
+        !blocked.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + size > r.y) &&
+        !routeSamples.some(([rx, ry]) => rx > x - 8 && rx < x + w + 8 && ry > y - 8 && ry < y + size + 8)
+    );
+    return spot ? [{ id: z.id, text, size, x: spot[0], y: spot[1], lit: !scene.lit || scene.lit.has(z.id) }] : [];
+  });
+
+  /* ---------- 控件 ---------- */
+  const floors = [...loc.floors].sort((a, b) => floorRank(a.id) - floorRank(b.id));
+  const astray = moved || (!!step && (showAll || !onStepFloor));
+  const recenter = () => {
+    setShowAll(false);
+    glideTo(home, 320);
+    setMoved(false);
+  };
+
+  const activePx = drawStep && px(drawStep.path);
+  const nextPx =
+    drawStep && nextStep && nextStep.floor === floor.id && nextStep.path.length > 1 && px(nextStep.path);
+
+  return (
+    <div ref={boxRef} className="relative h-full w-full overflow-hidden bg-void">
+      {view.w > 0 && (
+        <svg
+          width={view.w}
+          height={view.h + DOCK}
+          className="block cursor-grab touch-none select-none active:cursor-grabbing"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          role="img"
+          aria-label={
+            step
+              ? `${loc.name.zh}第 ${currentStepIndex + 1} 步路线图：${step.title}`
+              : `${loc.name.zh}全程路线图`
+          }
+        >
+          <g
+            transform={`translate(${view.w / 2 - cam.cx * cam.k} ${view.h / 2 - cam.cy * cam.k}) scale(${cam.k})`}
+          >
+            <FloorPlan floor={floor} litZones={scene.lit} />
+          </g>
+
+          {zoneNames.map((z) => (
+            <text
+              key={z.id}
+              x={z.x}
+              y={z.y + z.size * 0.88}
+              fontSize={z.size}
+              fontWeight={700}
+              fill={z.lit ? '#f6f0e4' : '#a79fb3'}
+              fillOpacity={z.lit ? 0.9 : 0.6}
+            >
+              {z.text}
+            </text>
+          ))}
+
+          {/* 守卫视野与巡逻线 */}
+          {aliveEnemies.map((e) => {
+            const [x, y] = P(e.x, e.y);
+            const hot = isTarget(e);
+            return (
+              <g key={`fov-${e.id}`}>
+                <path
+                  d={sectorPath(x, y, e.fovRadius * cam.k, e.facingDeg, e.fovDeg)}
+                  fill={TONE_COLOR.danger}
+                  fillOpacity={hot ? 0.4 : focused ? 0.2 : 0.16}
+                />
+                {e.patrolPath && e.patrolPath.length > 1 && (
+                  <path
+                    d={pathD(px(e.patrolPath))}
+                    fill="none"
+                    stroke={TONE_COLOR.danger}
+                    strokeOpacity={hot ? 1 : 0.6}
+                    strokeWidth={3}
+                    strokeDasharray="1 8"
+                    strokeLinecap="round"
+                  />
+                )}
+              </g>
+            );
+          })}
+
+          {/* 下一步去向：淡淡一条虚线，只作预告 */}
+          {nextPx && (
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d={pathD(nextPx)} stroke={INK} strokeOpacity={0.5} strokeWidth={7} />
+              <path d={pathD(nextPx)} stroke="#f6f0e4" strokeOpacity={0.6} strokeWidth={3} strokeDasharray="2 10" />
+            </g>
+          )}
+
+          {!focused &&
+            scene.steps.map(({ s, i }) => (
+              <RouteLine key={i} pts={px(s.path)} width={compact ? 4.5 : 6} color={TONE_COLOR.go} arrowGap={90} />
+            ))}
+
+          {activePx && (
+            <>
+              <RouteLine pts={activePx} width={compact ? 8 : 10} color={TONE_COLOR.go} arrowGap={42} />
+              {!reducedMotion.matches && (
+                <circle r={compact ? 5 : 6.5} fill="#ffffff" stroke={INK} strokeWidth={3}>
+                  <animateMotion
+                    path={pathD(activePx)}
+                    dur={`${Math.max(1.6, pathLength(activePx) / 260).toFixed(1)}s`}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              )}
+            </>
+          )}
+
+          {/* 点位：与这一步无关的缩成小点，不抢注意力 */}
+          {visiblePois.map((p) => {
+            const [x, y] = P(p.x, p.y);
+            const color = TONE_COLOR[POI_TONE[p.type]];
+            return (
+              <g key={p.id} transform={`translate(${x} ${y})`}>
+                {isKeyPoi(p) ? (
+                  <BlipMark glyph={POI_GLYPH[p.type]} color={color} r={isTargetPoi(p) ? R + 2 : R - 1} />
+                ) : (
+                  <circle r={5} fill={color} fillOpacity={0.55} stroke={INK} strokeWidth={2} />
+                )}
+              </g>
+            );
+          })}
+
+          {/* 守卫 */}
+          {scene.enemies.map((e) => {
+            const [x, y] = P(e.x, e.y);
+            if (scene.downed.has(e.id)) {
+              return (
+                <path
+                  key={e.id}
+                  transform={`translate(${x} ${y})`}
+                  d="M-5 -5L5 5M5 -5L-5 5"
+                  stroke="#a79fb3"
+                  strokeOpacity={0.7}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                />
+              );
+            }
+            const hot = isTarget(e);
+            const n = enemyNumber(e.label);
+            const r = hot ? R + 1 : R - 2;
+            const color = TONE_COLOR.danger;
+            return (
+              <g key={e.id} transform={`translate(${x} ${y})`} opacity={focused && !hot ? 0.8 : 1}>
+                {/* 小尖角指示守卫面朝方向 */}
+                <path
+                  transform={`rotate(${e.facingDeg})`}
+                  d={`M${r + 9} 0L${r - 1} -7L${r - 1} 7Z`}
+                  fill={color}
+                  stroke={INK}
+                  strokeWidth={2}
+                />
+                {n ? (
+                  <>
+                    <circle r={r + 2} fill={INK} />
+                    <circle r={r} fill={hot ? color : '#8f2f2a'} />
+                    <text
+                      textAnchor="middle"
+                      dy="0.36em"
+                      fontSize={r * (n.length > 1 ? 1.05 : 1.3)}
+                      className="font-num"
+                      fontWeight={800}
+                      fill={hot ? INK : '#ffd9d5'}
+                    >
+                      {n}
+                    </text>
+                  </>
+                ) : (
+                  <BlipMark glyph="guard" color={hot ? color : '#d0483d'} r={r} />
+                )}
+                {hot && (
+                  <circle r={r + 6} fill="none" stroke={color} strokeWidth={3} className="anim-ping" />
+                )}
+              </g>
+            );
+          })}
+
+          {/* 终点 */}
+          {goalAt && (
+            <g transform={`translate(${P(...goalAt).join(' ')})`}>
+              {!goalPoi && !goalEnemy && (
+                <>
+                  <circle r={R} fill={INK} />
+                  <circle r={R - 5} fill={TONE_COLOR[goalTone]} />
+                </>
+              )}
+              <circle
+                r={R + 6}
+                fill="none"
+                stroke={TONE_COLOR[goalTone]}
+                strokeWidth={4}
+                className="anim-ping"
+              />
+            </g>
+          )}
+
+          {/* 起点：你自己 */}
+          {startPt && (
+            <g transform={`translate(${P(...startPt).join(' ')})`}>
+              <PlayerArrow r={R + 1} deg={headingFrom((drawStep ?? firstOnFloor?.s)?.path)} />
+            </g>
+          )}
+
+          {/* 全图模式的步骤序号，可点选跳转 */}
+          {stepNodes.map((n) => (
+            <g
+              key={n.i}
+              transform={`translate(${n.x} ${n.y})`}
+              className="cursor-pointer"
+              onClick={() => {
+                setPlaying(false);
+                goToStep(n.i);
+              }}
+            >
+              <circle r={R + 3} fill={INK} />
+              <circle r={R} fill={n.i === currentStepIndex ? '#ffffff' : TONE_COLOR.go} />
+              <text
+                textAnchor="middle"
+                dy="0.36em"
+                fontSize={R * 1.35}
+                className="font-num"
+                fontWeight={800}
+                fill={INK}
+              >
+                {n.i + 1}
+              </text>
+            </g>
+          ))}
+
+          {labels.map((l) => {
+            const s = styleOf.get(l.id)!;
+            return (
+              <g key={l.id} transform={`translate(${l.x} ${l.y})`} pointerEvents="none">
+                <rect width={l.w} height={l.h} rx={4} fill={s.bg} stroke={INK} strokeWidth={2} />
+                <text
+                  x={l.w / 2}
+                  y={l.h / 2}
+                  dy="0.36em"
+                  textAnchor="middle"
+                  fontSize={l.size}
+                  fontWeight={900}
+                  fill={s.fg}
+                >
+                  {l.text}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      )}
+
+      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex h-11 items-stretch gap-1.5 *:pointer-events-auto lg:inset-x-3 lg:bottom-3">
+        {floors.length > 1 && (
+          <div className="flex overflow-hidden rounded-md">
+            {floors.map((f) => {
+              const active = f.id === floor.id;
+              return (
+                <button
+                  key={f.id}
+                  onClick={() => selectFloor(f.id)}
+                  aria-pressed={active}
+                  className={`flex min-w-14 items-center justify-center gap-1.5 px-3 text-sm font-black lg:text-base ${
+                    active ? 'bg-bone text-ink' : 'bg-panel text-mute hover:bg-line hover:text-bone'
+                  }`}
+                >
+                  {step?.floor === f.id && !active && <span className="size-2 rounded-full bg-go" />}
+                  {floorName(f.id)}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <span className="pointer-events-none! flex-1" />
+        {(step || moved) && (
+          <button
+            onClick={() => (astray ? recenter() : setShowAll(true))}
+            className={`rounded-md px-4 text-sm font-black lg:text-base ${
+              astray ? 'bg-go text-ink' : 'bg-panel text-bone hover:bg-line'
+            }`}
+          >
+            {!step ? '复位' : astray ? '回到这一步' : '看全图'}
+          </button>
+        )}
+        <div className="hidden overflow-hidden rounded-md sm:flex">
+          <button onClick={() => zoomButton(1 / 1.4)} aria-label="缩小" className="map-btn">
+            <Minus className="size-5" />
+          </button>
+          <button onClick={() => zoomButton(1.4)} aria-label="放大" className="map-btn">
+            <Plus className="size-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+function headingFrom(path?: Pt[]): number {
+  if (!path || path.length < 2) return 0;
+  const [a, b] = path;
+  return (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+}

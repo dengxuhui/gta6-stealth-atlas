@@ -1,80 +1,153 @@
 @import "tailwindcss";
 
+/* 手机横放：高度只有三四百像素 */
+@custom-variant short (@media (max-height: 480px));
+
+@theme {
+  /* 底色：入夜后的沥青，微微偏紫，长时间盯着不刺眼 */
+  --color-void: #0f0d14;
+  --color-ink: #15131b;
+  --color-panel: #25212e;
+  --color-line: #3a3446;
+  --color-bone: #f6f0e4;
+  --color-mute: #a79fb3;
+
+  /* 语义色，与 types/tactical.ts 的 TONE_COLOR 一致 */
+  --color-go: #ffd02e;
+  --color-danger: #ff5b4d;
+  --color-take: #5fe08a;
+  --color-leave: #63bcff;
+
+  --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: "ZCOOL QingKe HuangYou", "Noto Sans SC", "PingFang SC", sans-serif;
+  --font-num: "Barlow Condensed", "Arial Narrow", "Noto Sans SC", sans-serif;
+}
+
 @layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink);
+  }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     overflow: hidden;
-    background-color: #0b0f18;
+    color: var(--color-bone);
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-bone);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
   }
 }
 
-.font-gta-display {
-  font-family: "Bebas Neue", "Oswald", Impact, "Arial Narrow", sans-serif;
-  letter-spacing: 0.06em;
+@layer components {
+  /* 手机竖屏：地图在上，指令和大按钮在拇指区 */
+  .guide-layout {
+    display: grid;
+    height: 100dvh;
+    grid-template: "bar" 3.5rem "map" 38dvh "panel" minmax(0, 1fr) / minmax(0, 1fr);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* 横屏、平板、电脑副屏：地图占左侧，指令固定在右侧 */
+  @media (min-width: 900px), (orientation: landscape) and (min-width: 600px) {
+    .guide-layout {
+      grid-template:
+        "map bar" 3.5rem
+        "map panel" minmax(0, 1fr) / minmax(0, 1fr) clamp(20rem, 36vw, 32rem);
+    }
+  }
+  @media (min-width: 1024px) {
+    .guide-layout {
+      grid-template-rows: 4.75rem minmax(0, 1fr);
+    }
+  }
+
+  .rail-btn {
+    display: flex;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    font-weight: 900;
+  }
+  .map-btn {
+    display: flex;
+    width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-panel);
+    color: var(--color-bone);
+  }
+  .map-btn:hover {
+    background: var(--color-line);
+  }
+  .section-title {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--color-mute);
+  }
+  @media (max-height: 480px) {
+    .rail-btn {
+      height: 2rem;
+    }
+  }
+  /* 标题优先在标点处换行，一行一个动作；单句太长时才在句中断开 */
+  .break-clause {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* 底部渐隐：提示还没显示完，可以往下滑 */
+  .fade-scroll {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+  }
+  /* 只有接键鼠的设备才需要快捷键提示；矮屏把空间让给指令 */
+  .keyboard-hint {
+    display: none;
+  }
+  @media (pointer: fine) and (min-height: 600px) and (min-width: 900px) {
+    .keyboard-hint {
+      display: block;
+    }
+  }
 }
 
-.font-gta-hud {
-  font-family: "Oswald", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-}
-
-/* Vice City sunset gradient accent line */
-.vice-gradient-bar {
-  background: linear-gradient(90deg, #ff2e93 0%, #ff7b54 45%, #ffcb47 72%, #2de2e6 100%);
-}
-
-/* GTA 6 Pause Map dark ocean / satellite backdrop */
-.gta-map-bg {
-  background-color: #141a26;
-  background-image:
-    radial-gradient(circle at 20% 15%, rgba(255, 46, 147, 0.08), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(45, 226, 230, 0.07), transparent 45%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-}
-
-@keyframes route-flow {
+@keyframes ping-ring {
   from {
-    stroke-dashoffset: 32;
+    transform: scale(0.85);
+    opacity: 1;
   }
   to {
-    stroke-dashoffset: 0;
+    transform: scale(1.7);
+    opacity: 0;
   }
 }
+.anim-ping {
+  animation: ping-ring 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
 
-@keyframes tactical-pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.92;
+@keyframes step-in {
+  from {
+    transform: translateX(18px);
+    opacity: 0;
   }
-  50% {
-    transform: scale(1.38);
-    opacity: 0.25;
+}
+.anim-step {
+  animation: step-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-ping,
+  .anim-step {
+    animation: none;
   }
-}
-
-.animate-route-flow {
-  animation: route-flow 0.85s linear infinite;
-}
-
-.animate-tactical-pulse {
-  animation: tactical-pulse 1.4s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* Sleek GTA HUD scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-track {
-  background: rgba(11, 15, 24, 0.6);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 46, 147, 0.35);
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(45, 226, 230, 0.6);
 }
