@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { GuideBar, GuidePanel } from './components/GuidePanel';
+import { PanelResizer } from './components/PanelResizer';
 import { ShotViewer } from './components/Shots';
 import { TacticalMap } from './components/TacticalMap';
 import { TargetPicker } from './components/TargetPicker';
@@ -23,6 +24,8 @@ function useKeyboard() {
         return;
       }
       if (s.pickerOpen || e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLSelectElement) return;
+      // 分隔条自己处理方向键，别顺带翻了步骤
+      if (e.target instanceof HTMLElement && e.target.closest('[role="separator"]')) return;
       if (e.key === 'ArrowRight') s.advance(1);
       else if (e.key === 'ArrowLeft') s.advance(-1);
       else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) {
@@ -78,8 +81,9 @@ export function App() {
           <ShotViewer />
           <VideoDrawer />
         </div>
-        <main className="min-h-0 min-w-0 [grid-area:panel]">
+        <main className="relative min-h-0 min-w-0 [grid-area:panel]">
           <GuidePanel />
+          <PanelResizer />
         </main>
       </div>
       {pickerOpen && <TargetPicker />}

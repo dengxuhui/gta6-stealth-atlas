@@ -24,6 +24,10 @@
 }
 
 @layer base {
+  :root {
+    /* 右侧指令栏宽度：拖动分隔条时由 PanelResizer 改写成固定 px */
+    --panel-w: clamp(19rem, 31vw, 27rem);
+  }
   html {
     color-scheme: dark;
     background: var(--color-ink);
@@ -67,11 +71,19 @@
   }
 
   /* 横屏、平板、电脑副屏：地图占左侧，指令固定在右侧 */
+  /* 竖屏时面板在地图下方，没有可拖的分隔条 */
+  .panel-resizer {
+    display: none;
+  }
+  /* 横屏、平板、电脑副屏：地图占左侧，指令固定在右侧 */
   @media (min-width: 900px), (orientation: landscape) and (min-width: 600px) {
     .guide-layout {
       grid-template:
         "map bar" 3.5rem
-        "map panel" minmax(0, 1fr) / minmax(0, 1fr) clamp(19rem, 31vw, 27rem);
+        "map panel" minmax(0, 1fr) / minmax(0, 1fr) var(--panel-w);
+    }
+    .panel-resizer {
+      display: block;
     }
   }
   @media (min-width: 1024px) {

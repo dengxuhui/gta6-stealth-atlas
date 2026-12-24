@@ -131,6 +131,8 @@ const zh = {
 
   /* 截图与视频 */
   enlarge: (caption: string) => `放大：${caption}`,
+  resizePanel: '调整右侧面板宽度',
+  resizeHint: '左右拖动调整宽度，双击恢复默认',
   backToMap: '回到地图',
   watchThis: '看这一段',
   shotBy: (author: string) => `画面来自 ${author}`,
@@ -253,6 +255,8 @@ const en: Ui = {
   isCleared: 'Cleared',
 
   enlarge: (caption) => `Enlarge: ${caption}`,
+  resizePanel: 'Resize right panel',
+  resizeHint: 'Drag left or right to resize. Double-click to reset',
   backToMap: 'Back to map',
   watchThis: 'Watch this part',
   shotBy: (author) => `Footage by ${author}`,
