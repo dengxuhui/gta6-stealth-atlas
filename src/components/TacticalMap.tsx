@@ -26,6 +26,7 @@ import { enemyNumber, floorRank, stripParens, zoneName } from '../lib/text';
 import { BlipMark, PhotoMark, PlayerArrow, POI_GLYPH } from './Blip';
 import { FloorPlan } from './FloorPlan';
 import { MapLegend } from './MapLegend';
+import { MapShotCard } from './Shots';
 
 const INK = '#15131b';
 const MAX_ZOOM = 5;
@@ -705,6 +706,8 @@ export const TacticalMap: React.FC = () => {
           })}
         </svg>
       )}
+
+      {focused && <MapShotCard routeId={route.id} index={currentStepIndex} />}
 
       <div className="pointer-events-none absolute inset-x-2 bottom-2 flex h-11 items-stretch gap-1.5 *:pointer-events-auto lg:inset-x-3 lg:bottom-3">
         {floors.length > 1 && (

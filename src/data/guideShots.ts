@@ -173,6 +173,8 @@ export const GUIDE_SHOTS: ShotSource[] = [
       s69b: ['步枪在隔间的箱子里', 'take', [62, 55, 37, 43], 191.5, ['1f', 558, 118]],
       s70a: ['保险箱在这张办公桌后面', 'take', [45, 38, 22, 42], 230.5, ['2f', 355, 472]],
       s71a: ['开这辆橙黑条纹车', 'leave', [33, 52, 28, 40], 258, ['1f', 868, 372]],
+      s523a: ['蓝篷布下来，绕背勒晕圆桌旁的 #2', 'danger', [24, 32, 28, 56], 75, ['1f', 215, 210]],
+      s524a: ['转身解决后巷哨兵 #1，别让他喊出声', 'danger', [18, 32, 42, 60], 76.5, ['1f', 195, 360]],
     },
   },
   {
@@ -1324,6 +1326,120 @@ export const GUIDE_SHOTS: ShotSource[] = [
       s498a: ['先换装放包，再开车走', 'leave', [38, 4, 58, 84], 359.5, ['1f', 280, 612]],
     },
   },
+  {
+    routeId: 'cf-clean-front-staff-pick',
+    shots: {
+      s499a: ['后门进茶水间，先放倒桌边这名员工', 'danger', [28, 32, 50, 55], 29],
+    },
+  },
+  {
+    routeId: 'srr-side-stealth',
+    shots: {
+      s500a: ['原路退回这扇门，出门上车去下一站', 'leave', [24, 26, 62, 48], 127],
+    },
+  },
+  {
+    routeId: 'igs-scissor-lift-rooftop-bypass',
+    shots: {
+      s501a: ['北侧窄巷的黄色剪叉升降机，站上去升到屋顶', 'go', [14, 35, 72, 60], 30],
+      s502a: ['从屋顶东侧天窗直接降下去', 'go', [16, 20, 50, 74], 46],
+    },
+  },
+  {
+    routeId: 'lc-pro-criminal-nonlethal',
+    shots: {
+      s503a: ['坐上这辆红色 Firebug Dominator 交付', 'leave', [34, 32, 53, 56], 1204],
+    },
+  },
+  {
+    routeId: 'sh-noobblox-silenced-clear',
+    shots: {
+      s504a: ['摸到前院桌子后蹲下，先瞄准 #1、#2', 'danger', [24, 38, 44, 50], 25.5],
+      s505a: ['客厅旁的武器房，清完 #3 再拿枪', 'danger', [14, 0, 68, 38], 65],
+      s506a: ['从后门出来，直奔院里的越野摩托', 'leave', [24, 28, 50, 68], 132],
+    },
+  },
+  {
+    routeId: 'fs-north-beach-rifle',
+    shots: {
+      s507a: ['沿树丛沙地压向木屋，先盯住北码头空地', 'go', [28, 34, 40, 56], 65],
+      s508a: ['爬进这架红色 Mammoth Dodo 水上飞机', 'leave', [22, 18, 56, 62], 336],
+    },
+  },
+  {
+    routeId: 'mm-nonlethal-dog-bypass',
+    shots: {
+      s509a: ['贴墙绕后，背身勒晕东侧外哨 #6', 'danger', [30, 28, 18, 56], 50],
+      s510a: ['先处理墙边这只看门犬，别让它叫', 'danger', [27, 42, 22, 30], 35],
+    },
+  },
+  {
+    routeId: 'pf-nonlethal-ghost',
+    shots: {
+      s511a: ['从北栈道跳下去，贴木桥游出去', 'leave', [28, 30, 34, 60], 502],
+    },
+  },
+  {
+    routeId: 'ssy-trophy-tom',
+    shots: {
+      s512a: ['进旁边这间办公室，桌上拿 Guardian ES18 手枪', 'take', [36, 18, 42, 32], 116],
+    },
+  },
+  {
+    routeId: 'ssf-trophy-tom',
+    shots: {
+      s513a: ['从屋顶黄色剪叉升降机降下去', 'leave', [26, 12, 46, 72], 134],
+    },
+  },
+  {
+    routeId: 'bh-sticky-bomb-cops-cheese',
+    shots: {
+      s514a: ['撤到外围空地再引爆，别留在门口', 'danger', [34, 45, 28, 50], 92],
+    },
+  },
+  {
+    routeId: 'ibs-fence-dual-valuables',
+    shots: {
+      s515a: ['贴着西侧库墙和摩托车低位切入', 'go', [34, 25, 24, 52], 14],
+    },
+  },
+  {
+    routeId: 'kd-ground-fast-stealth',
+    shots: {
+      s516a: ['贴到黄色垃圾箱后，背身勒晕看守 #2', 'danger', [10, 42, 50, 50], 29],
+      s517a: ['沿东侧坡道出来，骑这辆越野摩托走', 'leave', [38, 32, 52, 52], 119],
+    },
+  },
+  {
+    routeId: 'jg-nonlethal-duo-ghost',
+    shots: {
+      s518a: ['门后绕背勒晕守卫，全程别开枪', 'danger', [40, 24, 30, 72], 152],
+    },
+  },
+  {
+    routeId: 'cm-100pguides-fast',
+    shots: {
+      s519a: ['沿码头正面走向船屋敞开的大门', 'go', [44, 16, 26, 56], 42],
+    },
+  },
+  {
+    routeId: 'ci-front-intimidation',
+    shots: {
+      s520a: ['进门先控住柜台后的收银员，问出 1426', 'danger', [35, 42, 30, 50], 36],
+    },
+  },
+  {
+    routeId: 'ldt-1up-no-mask-cheese',
+    shots: {
+      s521a: ['在门口打开轮盘，直接换好套装和帽子上街', 'leave', [22, 20, 58, 56], 138],
+    },
+  },
+  {
+    routeId: 'bp-bawsarnold-backdoor',
+    shots: {
+      s522a: ['出门直接跳上这辆红色接应车', 'leave', [38, 33, 42, 55], 209],
+    },
+  },
 ];
 
 /** 每条路线逐步用哪几张，按实际遇到的先后排；空数组是没有合适画面的步骤 */
@@ -1331,15 +1447,15 @@ export const GUIDE_STEP_SHOTS: Record<string, string[][]> = {
   'bb-ghost-nonlethal': [['s0a'], ['s1a'], ['s2a', 's2b'], ['s3a'], ['s4a'], ['s5a']],
   'bb-13step-stealth': [['s0a'], ['s1a'], ['s2a', 's2b'], ['s4a']],
   'lc-duo-corridor-ghost': [['s6a'], ['s7a'], ['s8a'], ['s9a'], ['s10a']],
-  'lc-pro-criminal-nonlethal': [['s6a', 's7a'], ['s8a', 's9a'], []],
+  'lc-pro-criminal-nonlethal': [['s6a', 's7a'], ['s8a', 's9a'], ['s503a']],
   'jw-perfect-silenced': [['s11a'], ['s12a'], ['s13a'], ['s14a', 's14b'], ['s15a']],
   'jw-nonlethal-dog-calm': [['s11a', 's12a'], ['s14a'], ['s14b'], ['s15a']],
   'sh-kibbles-nonlethal-grab': [['s16a'], ['s17a'], ['s18a', 's18b'], ['s19a']],
-  'sh-noobblox-silenced-clear': [[], [], ['s17a', 's18a', 's18b'], []],
+  'sh-noobblox-silenced-clear': [['s504a'], ['s505a'], ['s17a', 's18a', 's18b'], ['s506a']],
   'fs-south-airboat-stealth': [['s20a'], ['s21a'], ['s22a'], ['s23a', 's23b'], ['s24a']],
-  'fs-north-beach-rifle': [[], ['s22a', 's23a', 's23b'], []],
+  'fs-north-beach-rifle': [['s507a'], ['s22a', 's23a', 's23b'], ['s508a']],
   'mm-solo-suppressed-raid': [['s25a'], ['s26a', 's26b'], ['s27a', 's27b'], ['s28a'], ['s29a']],
-  'mm-nonlethal-dog-bypass': [[], [], ['s28a'], ['s26a', 's26b', 's27a', 's27b']],
+  'mm-nonlethal-dog-bypass': [['s509a'], ['s510a'], ['s28a'], ['s26a', 's26b', 's27a', 's27b']],
   'srv-fast-key-valuables': [['s30a'], ['s31a', 's31b', 's31c'], ['s32a', 's32b'], ['s33a', 's33b']],
   'srv-pro-criminal-nonlethal': [['s30a'], ['s31a', 's31b', 's31c', 's32a', 's32b'], ['s33a', 's33b']],
   'nj-east-wall-stealth': [['s34a'], ['s35a'], ['s36a'], ['s37a', 's37b'], ['s38a']],
@@ -1347,33 +1463,33 @@ export const GUIDE_STEP_SHOTS: Record<string, string[][]> = {
   'wg-nokills-full-loot': [['s39a'], ['s40a', 's40b', 's40c'], ['s41a', 's41b'], ['s42a', 's42b'], ['s43a'], ['s44a']],
   'wg-north-rv-first': [['s42b', 's43a'], ['s41a', 's40c', 's40b'], ['s40a', 's42a', 's44a']],
   'pf-silenced-full-raid': [['s45a'], ['s46a', 's46b'], ['s47a', 's47b', 's47c'], ['s48a', 's48b'], ['s49a']],
-  'pf-nonlethal-ghost': [['s45a', 's46a'], ['s46b', 's47a', 's47b', 's47c'], []],
+  'pf-nonlethal-ghost': [['s45a', 's46a'], ['s46b', 's47a', 's47b', 's47c'], ['s511a']],
   'wb-window-stealth-kamacho': [['s50a', 's50b'], ['s51a', 's51b'], ['s52a', 's52b'], ['s53a'], ['s54a', 's54b']],
   'wb-easiest-stealth': [['s50b'], ['s51b', 's52a', 's52b'], ['s54a', 's54b']],
   'ssy-perfect-score': [['s55a'], ['s56a', 's56b'], ['s57a'], ['s58a', 's58b'], ['s59a', 's59b']],
-  'ssy-trophy-tom': [['s56a', 's58a', 's58b'], [], ['s59a', 's59b']],
+  'ssy-trophy-tom': [['s56a', 's58a', 's58b'], ['s512a'], ['s59a', 's59b']],
   'ssf-perfect-score': [['s60a', 's60b'], ['s61a', 's61b'], ['s62a', 's62b'], ['s63a'], ['s64a', 's64b'], ['s65a']],
-  'ssf-trophy-tom': [['s60a', 's60b'], ['s61a', 's61b', 's62a', 's62b'], []],
-  'cg-perfect-score': [['s66a'], ['s67a'], ['s68a'], ['s69a', 's69b'], ['s70a'], ['s71a']],
+  'ssf-trophy-tom': [['s60a', 's60b'], ['s61a', 's61b', 's62a', 's62b'], ['s513a']],
+  'cg-perfect-score': [['s66a', 's523a', 's524a'], ['s67a'], ['s68a'], ['s69a', 's69b'], ['s70a'], ['s71a']],
   'cg-trophy-tom': [['s70a'], ['s67a'], ['s68a', 's69a', 's69b'], ['s71a']],
   'ff-roof-skylight-stealth': [['s72a'], ['s73a', 's73b'], ['s74a', 's74b'], ['s75a'], ['s76a'], ['s77a', 's77b']],
   'ff-fast-valuables-sweep': [['s74a', 's74b', 's76a'], ['s75a'], ['s77b']],
   'bh-roof-focus-stealth': [['s78a'], ['s79a', 's79b'], ['s80a'], ['s81a', 's81b', 's81c'], ['s82a']],
-  'bh-sticky-bomb-cops-cheese': [[], ['s81b', 's81c'], ['s82a']],
+  'bh-sticky-bomb-cops-cheese': [['s514a'], ['s81b', 's81c'], ['s82a']],
   'hs-dumpster-skylight-stealth': [['s83a'], ['s84a'], ['s85a', 's85b'], ['s86a', 's86b'], ['s87a'], ['s88a']],
   'hs-splinter-cell-ghost': [['s83a', 's84a', 's85a', 's85b'], ['s86b', 's88a']],
   'ibs-roof-snipe-skylight': [['s89a'], ['s90a', 's90b'], ['s91a'], ['s92a'], ['s93a'], ['s94a']],
-  'ibs-fence-dual-valuables': [[], ['s91a'], ['s92a', 's93a']],
+  'ibs-fence-dual-valuables': [['s515a'], ['s91a'], ['s92a', 's93a']],
   'sth-ibc-silenced-sweep': [['s95a'], ['s96a'], ['s97a', 's97b'], ['s98a', 's98b', 's98c'], ['s99a']],
   'sth-nonlethal-ghost': [['s96a'], ['s97a', 's97b', 's98a', 's98b'], ['s99a']],
   'kd-roof-breezeway-stealth': [['s100a'], ['s101a'], ['s102a'], ['s103a', 's103b'], ['s104a']],
-  'kd-ground-fast-stealth': [[], ['s104a', 's103a', 's103b'], []],
+  'kd-ground-fast-stealth': [['s516a'], ['s104a', 's103a', 's103b'], ['s517a']],
   'igs-west-yard-silenced-raid': [['s105a'], ['s106a'], ['s107a'], ['s108a', 's108b'], ['s109a', 's109b'], ['s110a']],
-  'igs-scissor-lift-rooftop-bypass': [[], [], ['s109b', 's109a', 's108a'], ['s110a']],
+  'igs-scissor-lift-rooftop-bypass': [['s501a'], ['s502a'], ['s109b', 's109a', 's108a'], ['s110a']],
   'lp-rear-silenced-stealth': [['s111a'], ['s112a'], ['s113a'], ['s114a', 's114b'], ['s115a']],
   'lp-melee-rear-sweep': [['s111a', 's112a'], ['s114b', 's114a'], ['s113a', 's115a']],
   'jg-roof-skylight-stealth': [['s116a'], ['s117a'], ['s118a', 's118b'], ['s119a', 's119b']],
-  'jg-nonlethal-duo-ghost': [['s117a'], [], ['s118a', 's118b', 's119a', 's119b']],
+  'jg-nonlethal-duo-ghost': [['s117a'], ['s518a'], ['s118a', 's118b', 's119a', 's119b']],
   's4s-alley-silenced-sweep': [['s120a'], ['s121a'], ['s122a', 's122b'], ['s123a', 's123b'], ['s124a']],
   's4s-trophytom-ghost': [['s120a', 's122b'], ['s122a', 's123a'], ['s124a']],
   'pa-nonlethal-corridor-ghost': [['s125a'], ['s126a'], ['s127a'], ['s128a', 's128b'], ['s129a']],
@@ -1399,7 +1515,7 @@ export const GUIDE_STEP_SHOTS: Record<string, string[][]> = {
   'ea-nonlethal-bottle-ghost': [['s171a'], ['s172a'], ['s173a'], ['s174a'], ['s175a']],
   'ea-gamerpillar-fast': [['s175a'], ['s174a']],
   'cm-perfect-stealth': [['s176a'], ['s177a'], ['s178a'], ['s179a', 's179b'], ['s180a']],
-  'cm-100pguides-fast': [[], ['s180a', 's178a']],
+  'cm-100pguides-fast': [['s519a'], ['s180a', 's178a']],
   'wf-maxemilio-raid': [['s181a'], ['s182a'], ['s183a'], ['s184a', 's184b'], ['s185a']],
   'wf-horizon-stealth': [['s182a'], ['s183a', 's184a', 's184b']],
   'ob-apeknight-stealth': [['s186a'], ['s187a'], ['s188a', 's188b'], ['s189a', 's189b'], ['s190a', 's190b']],
@@ -1407,7 +1523,7 @@ export const GUIDE_STEP_SHOTS: Record<string, string[][]> = {
   'lc-back-shutter-stealth': [['s191a', 's191b'], ['s192a', 's192b'], ['s193a'], ['s194a', 's194b'], ['s195a']],
   'lc-simdex-clean-no-alarm': [['s191a', 's191b', 's192a', 's192b'], ['s193a', 's194a', 's194b', 's195a']],
   'cf-clean-front-staff-pick': [['s196a', 's196b'], ['s197a'], ['s198a', 's198b'], ['s199a'], ['s200a']],
-  'cf-backroom-breach': [[], ['s198b', 's199a']],
+  'cf-backroom-breach': [['s499a'], ['s198b', 's199a']],
   'rr-rear-safe-breach-clean': [['s201a', 's201b'], ['s202a'], ['s203a'], ['s204a', 's204b'], ['s205a', 's205b']],
   'rr-wowquests-safe-only-ghost': [['s201a', 's201b', 's202a', 's203a']],
   'ss-wall-vault-duo-clean': [['s206a', 's206b'], ['s207a', 's207b'], ['s208a', 's208b'], ['s209a', 's209b'], ['s210a']],
@@ -1427,7 +1543,7 @@ export const GUIDE_STEP_SHOTS: Record<string, string[][]> = {
   'fob-perfect-drivethru': [['s247a', 's247b'], ['s248a', 's248b'], ['s249a'], ['s250a', 's250b']],
   'fob-concon-open-vault': [['s247a', 's247b'], ['s248a', 's248b', 's249a'], ['s250a', 's250b']],
   'ldt-perfect-shutter': [['s251a', 's251b'], ['s252a', 's252b'], ['s253a', 's253b', 's253c'], ['s254a', 's254b'], ['s255a']],
-  'ldt-1up-no-mask-cheese': [['s256a', 's256b'], ['s257a'], ['s258a', 's258b'], []],
+  'ldt-1up-no-mask-cheese': [['s256a', 's256b'], ['s257a'], ['s258a', 's258b'], ['s521a']],
   'fdt-perfect-backalley': [['s260a'], ['s261a', 's261b', 's261c'], ['s262a', 's262b'], ['s263a']],
   'fdt-lunar-overpass-escape': [['s264a', 's264b'], ['s265a', 's265b', 's265c'], ['s266a']],
   'ftq-perfect-courtyard': [['s267a', 's267b'], ['s268a', 's268b'], ['s269a', 's269b'], ['s270a']],
@@ -1449,7 +1565,7 @@ export const GUIDE_STEP_SHOTS: Record<string, string[][]> = {
   'lb-simdex-blitz': [['s304a'], ['s305a', 's305b'], ['s306a'], ['s307a']],
   'lb-bawsarnold-code': [['s304a', 's305b', 's306a'], ['s305a', 's307a']],
   'srr-side-stealth': [['s308a'], ['s309a', 's309b'], ['s310a'], ['s311a']],
-  'srr-route-safe-only': [['s308a', 's309a', 's309b', 's311a'], []],
+  'srr-route-safe-only': [['s308a', 's309a', 's309b', 's311a'], ['s500a']],
   'sdt-simdex-alley': [['s312a', 's312b'], ['s313a', 's313b'], ['s314a', 's314b'], ['s315a']],
   'sdt-gosunoob-full': [['s312a', 's313a', 's314a', 's314b'], ['s313b', 's315a']],
   'fpb-garage-stealth': [['s316a', 's316b'], ['s317a'], ['s318a', 's318b'], ['s319a']],
@@ -1461,7 +1577,7 @@ export const GUIDE_STEP_SHOTS: Record<string, string[][]> = {
   'sam-simdex-hwy35': [['s328a', 's328b'], ['s329a', 's329b', 's329c', 's329d'], ['s330a', 's330b', 's330c'], ['s331a', 's331b']],
   'sam-gpsolved-clean': [['s328a', 's329b', 's330a', 's330c'], ['s331a', 's331b']],
   'bp-kibbles-nonlethal': [['s332a'], ['s333a'], ['s334a', 's334b', 's334c'], ['s335a'], ['s336a', 's336b']],
-  'bp-bawsarnold-backdoor': [['s333a', 's336a'], ['s334a', 's335a'], []],
+  'bp-bawsarnold-backdoor': [['s333a', 's336a'], ['s334a', 's335a'], ['s522a']],
   'ap-kibbles-night-stealth': [['s337a', 's337b'], ['s338a', 's338b'], ['s339a'], ['s340a', 's340b'], ['s341a']],
   'ap-bawsarnold-threaten': [['s337a'], ['s337b', 's338a', 's339a', 's340a']],
   'ce-kibbles-perfect': [['s342a', 's342b'], ['s343a'], ['s344a', 's344b', 's344c'], ['s345a'], ['s346a']],

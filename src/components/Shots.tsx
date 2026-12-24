@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { shotsFor, type Shot } from '../data/shots';
 import { selectCurrent, useAtlasStore } from '../store/useAtlasStore';
@@ -6,7 +6,7 @@ import { TONE_COLOR } from '../types/tactical';
 import { useI18n } from '../i18n';
 
 /** 截图加一个圈。圈用双层描边，亮底暗底都看得见 */
-const MarkedShot: React.FC<{ shot: Shot; className?: string }> = ({ shot, className = '' }) => {
+export const MarkedShot: React.FC<{ shot: Shot; className?: string }> = ({ shot, className = '' }) => {
   const [x, y, w, h] = shot.mark;
   return (
     <span className={`relative block aspect-video overflow-hidden bg-void ${className}`}>
@@ -23,6 +23,61 @@ const MarkedShot: React.FC<{ shot: Shot; className?: string }> = ({ shot, classN
         }}
       />
     </span>
+  );
+};
+
+/** 地图上的当前步骤实机画面：不点开也能直接看，点一下放大，多张可原地翻页 */
+export const MapShotCard: React.FC<{ routeId: string; index: number }> = ({ routeId, index }) => {
+  const openShot = useAtlasStore((s) => s.openShot);
+  const { ui, t } = useI18n();
+  const shots = shotsFor(routeId, index);
+  const stepKey = `${routeId}|${index}`;
+  const [pick, setPick] = useState({ key: stepKey, i: 0 });
+
+  if (shots.length === 0) return null;
+  const at = Math.min(pick.key === stepKey ? pick.i : 0, shots.length - 1);
+  const shot = shots[at];
+  const many = shots.length > 1;
+  const flip = (d: 1 | -1) => setPick({ key: stepKey, i: (at + d + shots.length) % shots.length });
+
+  return (
+    <div className="pointer-events-none absolute left-2 top-2 z-[5] w-[min(44vw,180px)] sm:w-[min(34vw,220px)] lg:left-3 lg:top-3 lg:w-[min(22vw,260px)] short:w-[132px]">
+      <div className="pointer-events-auto overflow-hidden rounded-lg border-2 border-line bg-ink/95 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
+        <button
+          onClick={() => openShot(shot.id)}
+          aria-label={ui.enlarge(t(shot.caption))}
+          className="block w-full text-left hover:brightness-110"
+        >
+          <MarkedShot shot={shot} />
+        </button>
+        <div className="flex items-center gap-1.5 px-2 py-1.5">
+          <p className="line-clamp-2 min-w-0 flex-1 text-xs font-bold leading-snug text-bone lg:text-sm">
+            {t(shot.caption)}
+          </p>
+          {many && (
+            <span className="flex shrink-0 items-center gap-0.5">
+              <button
+                onClick={() => flip(-1)}
+                aria-label={ui.prevShot}
+                className="flex size-6 items-center justify-center rounded-md text-mute hover:bg-panel hover:text-bone"
+              >
+                <ChevronLeft className="size-4" strokeWidth={3} />
+              </button>
+              <span className="font-num text-xs font-extrabold text-mute">
+                {at + 1}/{shots.length}
+              </span>
+              <button
+                onClick={() => flip(1)}
+                aria-label={ui.nextShot}
+                className="flex size-6 items-center justify-center rounded-md text-mute hover:bg-panel hover:text-bone"
+              >
+                <ChevronRight className="size-4" strokeWidth={3} />
+              </button>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 

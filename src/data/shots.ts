@@ -1,4 +1,6 @@
-import type { Tone, VideoSource } from '../types/tactical';
+import { enemyNumber } from '../lib/text';
+import type { EnemyUnit, Tone, VideoSource } from '../types/tactical';
+import { ACTION_SHOTS, ACTION_STEP_SHOTS } from './actionShots';
 import { GUIDE_SHOTS, GUIDE_STEP_SHOTS } from './guideShots';
 import { SEED_LOCATIONS } from './locations';
 
@@ -79,9 +81,27 @@ const SOURCES: ShotSource[] = [
 ];
 
 const VIDEOS = new Map(SEED_LOCATIONS.flatMap((l) => l.routes).map((r) => [r.id, r.sourceVideo]));
+/** 个别截图取自另一条实录 */
+const SHOT_VIDEOS: Record<string, VideoSource> = {
+  s501a: {
+    platform: 'youtube',
+    videoId: 'IzPDr1leCqk',
+    author: 'Trophy Tom',
+    title: 'GTA 6 - Illegal Goods Store - All Key Valuables - Full Stealth Walkthrough',
+    url: 'https://www.youtube.com/watch?v=IzPDr1leCqk',
+  },
+  s502a: {
+    platform: 'youtube',
+    videoId: 'IzPDr1leCqk',
+    author: 'Trophy Tom',
+    title: 'GTA 6 - Illegal Goods Store - All Key Valuables - Full Stealth Walkthrough',
+    url: 'https://www.youtube.com/watch?v=IzPDr1leCqk',
+  },
+};
+const ROUTE_INFO = new Map(SEED_LOCATIONS.flatMap((loc) => loc.routes.map((route) => [route.id, { loc, route }] as const)));
 
 const SHOTS = new Map<string, Shot>();
-for (const { routeId, shots } of [...SOURCES, ...GUIDE_SHOTS]) {
+for (const { routeId, shots } of [...SOURCES, ...GUIDE_SHOTS, ...ACTION_SHOTS]) {
   const video = VIDEOS.get(routeId);
   if (!video) continue;
   for (const [id, [caption, tone, mark, t, at, file]] of Object.entries(shots)) {
@@ -92,7 +112,7 @@ for (const { routeId, shots } of [...SOURCES, ...GUIDE_SHOTS]) {
       tone,
       mark,
       t,
-      video,
+      video: SHOT_VIDEOS[id] ?? video,
       at: at && { floor: at[0], x: at[1], y: at[2] },
     });
   }
@@ -122,12 +142,76 @@ const STEP_SHOTS: Record<string, string[][]> = {
     ['ci-safe', 'ci-guard'],
     ['ci-cigars', 'ci-hat'],
   ],
-  'ci-front-intimidation': [[], ['ci-pair', 'ci-cash', 'ci-safe', 'ci-guard']],
+  'ci-front-intimidation': [['s520a'], ['ci-pair', 'ci-cash', 'ci-safe', 'ci-guard']],
 };
 
 const NONE: Shot[] = [];
+const NONE_IDS: string[] = [];
+const LOCATED = new Map<string, Shot>();
+
+/** 没写 at 的截图按这一步的目标推算地图落点：先认准编号守卫，再看目标点，最后按路线起点/终点 */
+function locate(shot: Shot, routeId: string, stepIndex: number, shotIndex: number): Shot {
+  if (shot.at) return shot;
+  const info = ROUTE_INFO.get(routeId);
+  const step = info?.route.steps[stepIndex];
+  if (!info || !step) return shot;
+
+  const key = `${routeId}|${stepIndex}|${shot.id}`;
+  const cached = LOCATED.get(key);
+  if (cached) return cached;
+
+  const { loc } = info;
+  const floor = step.floor;
+  const inStep = (step.targetEnemyIds ?? [])
+    .map((id) => loc.enemies.find((e) => e.id === id))
+    .filter((e): e is EnemyUnit => !!e);
+  const combat =
+    step.action === 'melee_kill' ||
+    step.action === 'silenced_kill' ||
+    step.action === 'whistle_lure' ||
+    step.action === 'disable_security';
+  const from = (e: EnemyUnit) => ({ floor: e.floor, x: e.x, y: e.y });
+  let at: Shot['at'];
+
+  if (combat) {
+    const numbers = [...shot.caption.matchAll(/#(\d+)/g)].map((m) => m[1]);
+    for (const n of numbers) {
+      const target =
+        inStep.find((e) => enemyNumber(e.label) === n) ??
+        loc.enemies.find((e) => e.floor === floor && enemyNumber(e.label) === n);
+      if (target) {
+        at = from(target);
+        break;
+      }
+    }
+    if (!at && inStep.length) at = from(inStep[shotIndex % inStep.length] ?? inStep[0]);
+  }
+
+  if (!at) {
+    const poi = loc.pois.find((p) => p.id === step.targetPoiId);
+    if (poi) at = { floor: poi.floor, x: poi.x, y: poi.y };
+  }
+
+  if (!at && step.path.length) {
+    const path = step.path;
+    const point =
+      step.action === 'entry'
+        ? path[0]
+        : step.action === 'move'
+          ? path[Math.floor(path.length / 2)]
+          : path[path.length - 1];
+    at = { floor, x: point[0], y: point[1] };
+  }
+
+  const located = at ? { ...shot, at } : shot;
+  LOCATED.set(key, located);
+  return located;
+}
 
 export function shotsFor(routeId: string, stepIndex: number): Shot[] {
-  const ids = STEP_SHOTS[routeId]?.[stepIndex];
-  return ids ? ids.flatMap((id) => SHOTS.get(id) ?? []) : NONE;
+  const moments = ACTION_STEP_SHOTS[routeId]?.[stepIndex] ?? NONE_IDS;
+  const extra = STEP_SHOTS[routeId]?.[stepIndex] ?? NONE_IDS;
+  if (!moments.length && !extra.length) return NONE;
+  const shots = [...moments, ...extra].flatMap((id) => SHOTS.get(id) ?? []);
+  return shots.map((shot, i) => locate(shot, routeId, stepIndex, i));
 }
