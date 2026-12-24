@@ -59,6 +59,7 @@ const zh = {
 
   /* 步骤 */
   steps: '步骤',
+  flowTitle: '路线展开图',
   prep: '准备',
   stepLabel: (n: number, title: string) => `第 ${n} 步：${title}`,
   noteCode: '记下密码，后面要用',
@@ -186,6 +187,7 @@ const en: Ui = {
   randomCode: 'Random code',
 
   steps: 'Steps',
+  flowTitle: 'Route flow',
   prep: 'Prep',
   stepLabel: (n, title) => `Step ${n}: ${title}`,
   noteCode: "Note the code, you'll need it",

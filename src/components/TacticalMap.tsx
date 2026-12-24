@@ -1,8 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { selectCurrent, useAtlasStore } from '../store/useAtlasStore';
-import { shotsFor } from '../data/shots';
-import { POI_TONE, TONE_COLOR, type EnemyUnit, type PoiMarker, type Tone } from '../types/tactical';
+import { shotsFor, type Shot } from '../data/shots';
+import { ACTION_TONE, POI_TONE, TONE_COLOR, type EnemyUnit, type PoiMarker, type Tone } from '../types/tactical';
 import {
   boundsOf,
   clipWidth,
@@ -26,7 +26,6 @@ import { enemyNumber, floorRank, stripParens, zoneName } from '../lib/text';
 import { BlipMark, PhotoMark, PlayerArrow, POI_GLYPH } from './Blip';
 import { FloorPlan } from './FloorPlan';
 import { MapLegend } from './MapLegend';
-import { MapShotCard } from './Shots';
 
 const INK = '#15131b';
 const MAX_ZOOM = 5;
@@ -93,7 +92,21 @@ export const TacticalMap: React.FC = () => {
     const compact = view.w < 560;
     const pad = compact || view.h < 360 ? { x: 44, y: 38 } : { x: 84, y: 76 };
     const world = floorBounds(floor);
-    const whole = fitCamera(world, view, compact || view.h < 360 ? { x: 14, y: 22 } : { x: 48, y: 56 }, 3);
+    // 展开图里每个节点都是带图的圆：把各步终点也算进取景范围，四周多留一点，别让贴边的节点被裁掉
+    const wholePad = compact || view.h < 360 ? { x: 34, y: 30 } : { x: 76, y: 60 };
+    const ends: Pt[] = focused
+      ? []
+      : route.steps
+          .filter((s) => s.floor === floor.id && s.path.length > 1)
+          .flatMap((s) => [s.path[0], s.path[s.path.length - 1]] as Pt[]);
+    const wholeBounds = ends.length
+      ? boundsOf([
+          [world.x1, world.y1],
+          [world.x2, world.y2],
+          ...ends,
+        ])
+      : world;
+    const whole = fitCamera(wholeBounds, view, wholePad, 3);
     if (!focused || !step || !onStepFloor) return whole;
     const pts: Pt[] = [...step.path];
     for (const e of loc.enemies) {
@@ -116,7 +129,7 @@ export const TacticalMap: React.FC = () => {
       return inside ? [] : [[at.x, at.y]];
     });
     return hidden.length > 0 ? frame([...pts, ...hidden]) : cam;
-  }, [floor, focused, step, onStepFloor, view, loc, route.id, currentStepIndex]);
+  }, [floor, focused, step, onStepFloor, view, loc, route.id, route.steps, currentStepIndex]);
 
   const [cam, setCam] = useState<Camera>(home);
   const [moved, setMoved] = useState(false);
@@ -299,8 +312,9 @@ export const TacticalMap: React.FC = () => {
   const aliveEnemies = scene.enemies.filter((e) => !scene.downed.has(e.id));
   const isTarget = (e: EnemyUnit) => focused && scene.targets.has(e.id);
 
-  /* 全图模式：把每一步的序号放在终点，同位置的依次错开 */
-  const stepNodes: { i: number; x: number; y: number }[] = [];
+  /* 全图/展开图模式：每一步的终点都是一张实机缩略图节点，沿用该步第一张截图 */
+  const nodeR = compact ? 16 : 21;
+  const stepNodes: { i: number; x: number; y: number; shot?: Shot; tone: Tone; title: string }[] = [];
   if (!focused) {
     for (const { s, i } of scene.steps) {
       let [x, y] = P(...s.path[s.path.length - 1]);
@@ -308,12 +322,23 @@ export const TacticalMap: React.FC = () => {
         ...scene.pois.map((p) => P(p.x, p.y)),
         ...scene.enemies.map((e) => P(e.x, e.y)),
       ];
-      if (crowded.some((c) => dist(c, [x, y]) < R * 1.4)) {
-        x += R * 1.15;
-        y -= R * 1.15;
+      if (crowded.some((c) => dist(c, [x, y]) < nodeR + 8)) {
+        x += nodeR * 1.1;
+        y -= nodeR * 1.1;
       }
-      while (stepNodes.some((n) => dist([n.x, n.y], [x, y]) < R * 1.7)) x += R * 1.8;
-      stepNodes.push({ i, x, y });
+      while (stepNodes.some((n) => dist([n.x, n.y], [x, y]) < nodeR * 2.4)) x += nodeR * 1.6;
+      // 避让后也要留在画面里，圆节点带图片，不能被视口切掉
+      const keep = nodeR + 9;
+      x = Math.max(keep, Math.min(view.w - keep, x));
+      y = Math.max(keep, Math.min(view.h - keep, y));
+      stepNodes.push({
+        i,
+        x,
+        y,
+        shot: shotsFor(route.id, i)[0],
+        tone: ACTION_TONE[s.action],
+        title: t(s.title),
+      });
     }
   }
 
@@ -386,7 +411,7 @@ export const TacticalMap: React.FC = () => {
   const hard: Rect[] = [
     ...visiblePois.filter(isKeyPoi).map((p) => box(P(p.x, p.y), R)),
     ...aliveEnemies.map((e) => box(P(e.x, e.y), R)),
-    ...stepNodes.map((n) => box([n.x, n.y], R)),
+    ...stepNodes.map((n) => box([n.x, n.y], nodeR + 4)),
     ...(startPt ? [box(P(...startPt), R)] : []),
     ...(goalAt ? [box(P(...goalAt), R)] : []),
   ];
@@ -646,31 +671,61 @@ export const TacticalMap: React.FC = () => {
             </g>
           )}
 
-          {/* 全图模式的步骤序号，可点选跳转 */}
-          {stepNodes.map((n) => (
-            <g
-              key={n.i}
-              transform={`translate(${n.x} ${n.y})`}
-              className="cursor-pointer"
-              onClick={() => {
-                setPlaying(false);
-                goToStep(n.i);
-              }}
-            >
-              <circle r={R + 3} fill={INK} />
-              <circle r={R} fill={n.i === currentStepIndex ? '#ffffff' : TONE_COLOR.go} />
-              <text
-                textAnchor="middle"
-                dy="0.36em"
-                fontSize={R * 1.35}
-                className="font-num"
-                fontWeight={800}
-                fill={INK}
+          {/* 展开图模式的节点：实机缩略图 + 序号，可点选跳转 */}
+          {stepNodes.map((n) => {
+            const active = n.i === currentStepIndex;
+            const ring = active ? '#ffffff' : TONE_COLOR[n.tone];
+            const clip = `flow-${loc.id}-${floor.id}-${n.i}`;
+            return (
+              <g
+                key={n.i}
+                transform={`translate(${n.x} ${n.y})`}
+                className="cursor-pointer"
+                onClick={() => {
+                  setPlaying(false);
+                  goToStep(n.i);
+                }}
               >
-                {n.i + 1}
-              </text>
-            </g>
-          ))}
+                <title>{ui.stepLabel(n.i + 1, n.title)}</title>
+                <circle r={nodeR + 5} fill={INK} />
+                {n.shot ? (
+                  <>
+                    <defs>
+                      <clipPath id={clip}>
+                        <circle r={nodeR} />
+                      </clipPath>
+                    </defs>
+                    <image
+                      href={n.shot.src}
+                      x={-nodeR}
+                      y={-nodeR}
+                      width={nodeR * 2}
+                      height={nodeR * 2}
+                      preserveAspectRatio="xMidYMid slice"
+                      clipPath={`url(#${clip})`}
+                    />
+                  </>
+                ) : (
+                  <circle r={nodeR} fill={TONE_COLOR[n.tone]} />
+                )}
+                <circle r={nodeR} fill="none" stroke={ring} strokeWidth={active ? 4.5 : 3} />
+                <g transform={`translate(${nodeR * 0.74} ${-nodeR * 0.74})`}>
+                  <circle r={nodeR * 0.58} fill={INK} />
+                  <circle r={nodeR * 0.46} fill={active ? '#ffffff' : TONE_COLOR[n.tone]} />
+                  <text
+                    textAnchor="middle"
+                    dy="0.36em"
+                    fontSize={nodeR * 0.62}
+                    className="font-num"
+                    fontWeight={800}
+                    fill={INK}
+                  >
+                    {n.i + 1}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
 
           {photos.map((p) => (
             <g
@@ -706,8 +761,6 @@ export const TacticalMap: React.FC = () => {
           })}
         </svg>
       )}
-
-      {focused && <MapShotCard routeId={route.id} index={currentStepIndex} />}
 
       <div className="pointer-events-none absolute inset-x-2 bottom-2 flex h-11 items-stretch gap-1.5 *:pointer-events-auto lg:inset-x-3 lg:bottom-3">
         {floors.length > 1 && (

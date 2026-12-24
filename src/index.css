@@ -61,7 +61,7 @@
   .guide-layout {
     display: grid;
     height: 100dvh;
-    grid-template: "bar" 3.5rem "map" 38dvh "panel" minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template: "bar" 3.5rem "map" 42dvh "panel" minmax(0, 1fr) / minmax(0, 1fr);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
@@ -71,7 +71,7 @@
     .guide-layout {
       grid-template:
         "map bar" 3.5rem
-        "map panel" minmax(0, 1fr) / minmax(0, 1fr) clamp(20rem, 36vw, 32rem);
+        "map panel" minmax(0, 1fr) / minmax(0, 1fr) clamp(19rem, 31vw, 27rem);
     }
   }
   @media (min-width: 1024px) {
